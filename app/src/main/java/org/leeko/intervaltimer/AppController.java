@@ -195,6 +195,26 @@ public class AppController implements ITickerInterface {
         killVibra();
     }
 
+    /** Skip button: on to the next phase. */
+    public void skipNext() {
+        if (counter == null) {
+            return;
+        }
+        stopSound();
+        killVibra();
+        counter.skipNext();
+    }
+
+    /** Skip button: back to the start of this phase, or to the phase before. */
+    public void skipPrevious() {
+        if (counter == null) {
+            return;
+        }
+        stopSound();
+        killVibra();
+        counter.skipPrevious();
+    }
+
     public static void resumeTimer() {
         // A call that is already going on when the user resumes must not pause it again.
         AppController app = getInstance();
@@ -323,8 +343,9 @@ public class AppController implements ITickerInterface {
 
 
     private void alert(int resId, int type) {
-        // No beeps or vibration for ticks that are replayed after the app was frozen.
-        if (counter != null && counter.isCatchingUp()) {
+        // No beeps or vibration for ticks that are replayed after the app was frozen,
+        // or for the jump of a skip (the user just tapped, they know the phase changed).
+        if (counter != null && counter.isSilent()) {
             return;
         }
 

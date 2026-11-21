@@ -112,11 +112,34 @@ public class PhasePlanTest {
     }
 
     @Test
+    public void secondsLeftCountsDownEachSegmentLikeTheTimer() {
+        PhasePlan plan = PhasePlan.build(10, 20, 5, 2, false); // W(10) K(20) R(5) K(20)
+
+        assertEquals(10, plan.secondsLeft(0));
+        assertEquals(1, plan.secondsLeft(9));
+        assertEquals(20, plan.secondsLeft(10));
+        assertEquals(5, plan.secondsLeft(30));
+        assertEquals(1, plan.secondsLeft(54));
+        assertEquals(0, plan.secondsLeft(55));   // finished
+    }
+
+    @Test
+    public void secondsLeftRepeatsWithUnlimitedRounds() {
+        PhasePlan plan = PhasePlan.build(10, 20, 10, 0, false); // W(10), then K(20) R(10) forever
+
+        assertEquals(10, plan.secondsLeft(0));
+        assertEquals(20, plan.secondsLeft(10));
+        assertEquals(20, plan.secondsLeft(10 + 30));        // second cycle's work
+        assertEquals(4, plan.secondsLeft(10 + 30 + 26));    // second cycle's rest
+    }
+
+    @Test
     public void emptyPlanDoesNotCrash() {
         PhasePlan plan = PhasePlan.build(0, 0, 0, 3, false);
 
         assertEquals(0, plan.count());
         assertEquals(0, plan.locate(5));
         assertEquals(-1, plan.next(0));
+        assertEquals(0, plan.secondsLeft(5));
     }
 }

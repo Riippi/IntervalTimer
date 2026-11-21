@@ -147,6 +147,23 @@ public final class PhasePlan {
         return kinds.length;
     }
 
+    /**
+     * Seconds left in the segment that the given elapsed time falls in, as the timer shows
+     * them: the full length at the segment's first second, 1 at its last. 0 when finished.
+     */
+    public int secondsLeft(int elapsed) {
+        int index = locate(elapsed);
+        if (index >= kinds.length) {
+            return 0;
+        }
+        int e = Math.max(0, elapsed);
+        if (unlimited && kinds[index] != WARMUP) {
+            // Fold the time back into the first cycle, where the segments are.
+            e = (e - warmupSeconds) % cycleSeconds() + warmupSeconds;
+        }
+        return starts[index] + seconds[index] - e;
+    }
+
     /** How much of the segment is done, 0 to 1, at the given elapsed time. */
     public float fill(int index, int elapsed) {
         int e = Math.max(0, elapsed);

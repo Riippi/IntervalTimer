@@ -115,32 +115,67 @@
                 android:textSize="14sp"
                 android:visibility="invisible" />
 
+            <!-- Previous phase, the pause pill, next phase. -->
             <LinearLayout
-                android:id="@+id/pauseButton"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:background="@drawable/bg_pill_dark"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageView
-                    android:id="@+id/pauseIcon"
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_pause" />
+                <ImageButton
+                    android:id="@+id/previousButton"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_icon_button"
+                    android:contentDescription="@string/cd_previous_phase"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_skip_previous" />
 
-                <TextView
-                    android:id="@+id/pauseLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:letterSpacing="0.06"
-                    android:textColor="@color/on_dark_pill"
-                    android:textSize="17sp" />
+                <LinearLayout
+                    android:id="@+id/pauseButton"
+                    android:layout_width="0dp"
+                    android:layout_height="60dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <!-- No icon here: next to the skip buttons the pill is too narrow for
+                         an icon and RESTART (as in the design's landscape variant). -->
+                    <ImageView
+                        android:id="@+id/pauseIcon"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_pause"
+                        android:visibility="gone" />
+
+                    <!-- Shrinks below 17sp only when a large system text size would not fit. -->
+                    <org.leeko.intervaltimer.view.FitTextView
+                        android:id="@+id/pauseLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:letterSpacing="0.06"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:textColor="@color/on_dark_pill"
+                        android:textSize="17sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/nextButton"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_icon_button"
+                    android:contentDescription="@string/cd_next_phase"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_skip_next" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

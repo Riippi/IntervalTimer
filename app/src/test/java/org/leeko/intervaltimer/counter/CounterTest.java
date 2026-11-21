@@ -24,10 +24,14 @@ public class CounterTest {
         BaseTimer timer;
         int countdown;
         int countdownBeeps;
+        int audibleStates;   // state changes that AppController would beep for
 
         @Override
         public void notifyState() {
             states.add(timer.getState());
+            if (!timer.isSilent()) {
+                audibleStates++;
+            }
         }
 
         @Override
@@ -41,7 +45,9 @@ public class CounterTest {
 
         @Override
         public void notifyCountDownBeep() {
-            countdownBeeps++;
+            if (!timer.isSilent()) {
+                countdownBeeps++;
+            }
         }
     }
 
@@ -248,5 +254,187 @@ public class CounterTest {
         assertFalse(timer.isPaused());
         timer.tick();
         assertEquals(elapsed + 1, timer.getElapsedSeconds());
+    }
+
+
+    // ---- Skip buttons ----
+
+    private static int startOf(PhasePlan plan, int index) {
+        int start = 0;
+        for (int i = 0; i < index; i++) {
+            start += plan.seconds(i);
+        }
+        return start;
+    }
+
+    /** Asserts the counter shows the first second of the plan's segment. */
+    private static void assertAtStartOf(PhasePlan plan, int index, BaseTimer timer) {
+        assertEquals("state", stateFor(plan.kind(index)), timer.getState());
+        assertEquals("elapsed", startOf(plan, index), shownElapsed(timer));
+        // The fields have already stepped on past what was shown (see shownElapsed).
+        assertEquals("time left", plan.seconds(index), timer.minutes * 60 + timer.seconds + 1);
+    }
+
+    private static void ticks(BaseTimer timer, int count) {
+        for (int i = 0; i < count; i++) {
+            timer.tick();
+        }
+    }
+
+    @Test
+    public void nextGoesThroughEveryPhaseToDone() {
+        Workout w = workout(10, 20, 10, 3, false);
+        PhasePlan plan = PhasePlan.build(10, 20, 10, 3, false);
+        Recorder recorder = new Recorder();
+        BaseTimer timer = start(w, recorder);
+        int audibleAtStart = recorder.audibleStates;
+
+        for (int index = 1; index < plan.count(); index++) {
+            ticks(timer, 4);
+            timer.skipNext();
+            assertAtStartOf(plan, index, timer);
+        }
+        timer.skipNext();
+        assertEquals(BaseTimer.OVER, timer.getState());
+        assertEquals(plan.totalSeconds(), shownElapsed(timer));
+
+        timer.skipNext();   // nothing after DONE
+        assertEquals(BaseTimer.OVER, timer.getState());
+        assertEquals("skips make no sound", audibleAtStart, recorder.audibleStates);
+    }
+
+    @Test
+    public void timeKeepsFollowingThePlanAfterASkip() {
+        Workout w = workout(10, 20, 10, 3, false);
+        PhasePlan plan = PhasePlan.build(10, 20, 10, 3, false);
+        BaseTimer timer = start(w, new Recorder());
+        ticks(timer, 3);
+        timer.skipNext();   // into round 1 work at 10 s
+
+        for (int second = 11; second < plan.totalSeconds(); second++) {
+            timer.tick();
+            assertEquals("state at second " + second,
+                    stateFor(plan.kind(plan.locate(second))), timer.getState());
+            assertEquals(second, shownElapsed(timer));
+        }
+        timer.tick();
+        assertEquals(BaseTimer.OVER, timer.getState());
+    }
+
+    @Test
+    public void previousRestartsThePhaseOnceItIsUnderway() {
+        PhasePlan plan = PhasePlan.build(10, 20, 10, 3, false);
+        BaseTimer timer = start(workout(10, 20, 10, 3, false), new Recorder());
+        ticks(timer, 10 + 20 + 10 + 5);   // 5 s into round 2 work (segment 3)
+
+        timer.skipPrevious();
+        assertAtStartOf(plan, 3, timer);
+    }
+
+    @Test
+    public void previousGoesBackAPhaseRightAfterOneStarts() {
+        PhasePlan plan = PhasePlan.build(10, 20, 10, 3, false);
+        BaseTimer timer = start(workout(10, 20, 10, 3, false), new Recorder());
+        ticks(timer, 10 + 20 + 10 + BaseTimer.PREVIOUS_GRACE_SECONDS);   // still in the grace time
+
+        timer.skipPrevious();
+        assertAtStartOf(plan, 2, timer);   // the rest before it
+        timer.skipPrevious();
+        assertAtStartOf(plan, 1, timer);   // a second tap goes on back
+        timer.skipPrevious();
+        assertAtStartOf(plan, 0, timer);   // warm-up
+        timer.skipPrevious();
+        assertAtStartOf(plan, 0, timer);   // nothing before it
+    }
+
+    @Test
+    public void previousSkipsRestThatIsZero() {
+        PhasePlan plan = PhasePlan.build(0, 20, 0, 3, false);   // K K K
+        BaseTimer timer = start(workout(0, 20, 0, 3, false), new Recorder());
+        ticks(timer, 40);   // first second of round 3
+
+        timer.skipPrevious();
+        assertAtStartOf(plan, 1, timer);
+    }
+
+    @Test
+    public void previousFromDoneRunsTheLastRoundAgain() {
+        PhasePlan plan = PhasePlan.build(5, 10, 5, 2, false);
+        BaseTimer timer = start(workout(5, 10, 5, 2, false), new Recorder());
+        ticks(timer, 100);
+        assertEquals(BaseTimer.OVER, timer.getState());
+
+        timer.skipPrevious();
+        assertAtStartOf(plan, plan.count() - 1, timer);
+        assertFalse(timer.isPaused());
+        ticks(timer, 10);
+        assertEquals(BaseTimer.OVER, timer.getState());
+        assertEquals(plan.totalSeconds(), shownElapsed(timer));
+    }
+
+    @Test
+    public void aPauseTheUserChoseSurvivesASkip() {
+        BaseTimer timer = start(workout(10, 20, 10, 3, false), new Recorder());
+        ticks(timer, 3);
+        timer.pauseTimer();
+
+        timer.skipNext();
+        assertTrue(timer.isPaused());
+        timer.skipPrevious();
+        assertTrue(timer.isPaused());
+    }
+
+    @Test
+    public void skipsWithManualRest() {
+        // warm-up 5, work 10, 3 rounds, manual rest: W K K K, a wait after the first two K
+        PhasePlan plan = PhasePlan.build(5, 10, 30, 3, true);
+        BaseTimer timer = start(workout(5, 10, 30, 3, true), new Recorder());
+
+        timer.skipNext();
+        assertAtStartOf(plan, 1, timer);
+        timer.skipNext();
+        assertEquals(BaseTimer.MANUAL_REST, timer.getState());
+        assertTrue(timer.isPaused());
+
+        timer.skipPrevious();   // from the wait: the round that just ended, running
+        assertAtStartOf(plan, 1, timer);
+        assertFalse(timer.isPaused());
+
+        timer.skipNext();
+        timer.skipNext();       // from the wait: like tapping START
+        assertAtStartOf(plan, 2, timer);
+        assertFalse(timer.isPaused());
+
+        timer.skipPrevious();   // straight back past the wait to round 1
+        assertAtStartOf(plan, 1, timer);
+
+        for (int i = 0; i < 10 && timer.getState() != BaseTimer.OVER; i++) {
+            timer.skipNext();
+        }
+        assertEquals(BaseTimer.OVER, timer.getState());
+        assertEquals(plan.totalSeconds(), shownElapsed(timer));
+    }
+
+    @Test
+    public void skipsWithUnlimitedRounds() {
+        PhasePlan plan = PhasePlan.build(5, 20, 10, 0, false);
+        BaseTimer timer = start(workout(5, 20, 10, 0, false), new Recorder());
+
+        for (int i = 0; i < 9; i++) {
+            timer.skipNext();
+        }
+        // warm-up, then 4 full work/rest cycles and the next work: 5 + 4 * 30
+        assertEquals(BaseTimer.WORK, timer.getState());
+        assertEquals(5 + 4 * 30, shownElapsed(timer));
+        assertEquals(5, timer.currentRound);
+
+        timer.skipPrevious();
+        assertEquals(BaseTimer.REST, timer.getState());
+        assertEquals(5 + 3 * 30 + 20, shownElapsed(timer));
+        for (int second = shownElapsed(timer) + 1; second < 400; second++) {
+            timer.tick();
+            assertEquals("state at second " + second,
+                    stateFor(plan.kind(plan.locate(second))), timer.getState());
+        }
     }
 }

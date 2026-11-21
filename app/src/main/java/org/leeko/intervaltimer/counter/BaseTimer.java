@@ -45,10 +45,17 @@ public abstract class BaseTimer implements ICounter {
 
     // When Android freezes the app in the background (or the phone sleeps), the missed
     // ticks all run at once afterwards so the time is right again. A tick that runs this
-    // late is one of those: it still counts, but its alerts are skipped (isCatchingUp()),
+    // late is one of those: it still counts, but its alerts are skipped (isSilent()),
     // otherwise every missed beep and vibration would fire within a second.
     private static final long CATCH_UP_THRESHOLD_MS = 2000;
     private boolean catchingUp;
+
+    // Set while a skip button moves the counter to another phase: no alerts for that either.
+    private boolean skipping;
+
+    // Previous goes back a whole phase only within this many seconds of the phase start;
+    // later it restarts the current phase (like the back button of a music player).
+    static final int PREVIOUS_GRACE_SECONDS = 2;
 
     private final Runnable tickRunnable = new Runnable() {
         @Override
@@ -207,8 +214,147 @@ public abstract class BaseTimer implements ICounter {
     }
 
     @Override
-    public boolean isCatchingUp() {
-        return catchingUp;
+    public boolean isSilent() {
+        return catchingUp || skipping;
+    }
+
+
+    // ---- Skip buttons ----
+    //
+    // Each tick reports its values first and only then steps the fields on, so between
+    // ticks elapsedSeconds is one ahead of what the screen shows. A skip sets the fields
+    // up for the new spot and runs one tick right away, so the screen shows it at once,
+    // and then starts the second over so the next tick comes a full second later.
+
+    @Override
+    public void skipNext() {
+        if (currentState == OVER) {
+            return;
+        }
+        skipping = true;
+        try {
+            if (currentState == MANUAL_REST) {
+                // Same as tapping START: the next round begins.
+                resumeTimer();
+            } else {
+                // Run the phase out: the tick sees 0:00 and changes the phase, exactly as
+                // when the time runs out by itself (including DONE and manual rests).
+                elapsedSeconds = phaseStart(currentState, currentRound) + phaseLength(currentState);
+                minutes = 0;
+                seconds = 0;
+            }
+            tick();
+        } finally {
+            skipping = false;
+        }
+        restartClock();
+    }
+
+    @Override
+    public void skipPrevious() {
+        int state = currentState;
+        int round = currentRound;
+        int intoPhase = (elapsedSeconds - 1) - phaseStart(state, round);
+
+        int toState;
+        int toRound;
+        if (state == OVER) {
+            toState = WORK;                 // the last round again
+            toRound = round;
+        } else if (state == MANUAL_REST) {
+            toState = WORK;                 // the round that just ended
+            toRound = round - 1;
+        } else if (intoPhase > PREVIOUS_GRACE_SECONDS) {
+            toState = state;                // restart this phase
+            toRound = round;
+        } else if (state == REST) {
+            toState = WORK;
+            toRound = round - 1;
+        } else if (state == WORK && round > 1) {
+            toState = timedRestSeconds() > 0 ? REST : WORK;
+            toRound = timedRestSeconds() > 0 ? round : round - 1;
+        } else if (state == WORK && iSet.getWarmupInSec() > 0) {
+            toState = WARMUP;
+            toRound = 1;
+        } else {
+            toState = state;                // the first phase: just restart it
+            toRound = round;
+        }
+
+        // DONE and a manual rest are waits the user did not choose: the phase gone back
+        // to runs. A pause the user chose stays.
+        if (state == OVER || state == MANUAL_REST) {
+            paused = false;
+        }
+        goToPhaseStart(toState, toRound);
+    }
+
+    private void goToPhaseStart(int state, int round) {
+        skipping = true;
+        try {
+            warmupIsOn = state == WARMUP;
+            restIsOn = state == REST;
+            currentRound = round;
+            int length = phaseLength(state);
+            minutes = length / 60;
+            seconds = length % 60;
+            elapsedSeconds = phaseStart(state, round);
+            timerOn = true;
+            setState(state);
+            tick();
+        } finally {
+            skipping = false;
+        }
+        restartClock();
+    }
+
+    private void restartClock() {
+        handler.removeCallbacks(tickRunnable);
+        if (!timerOn) {
+            return;     // DONE
+        }
+        nextTickAt = SystemClock.elapsedRealtime() + 1000;
+        handler.postDelayed(tickRunnable, 1000);
+    }
+
+    /** Rest that is counted down (and counted in the elapsed time): none with manual rest. */
+    private int timedRestSeconds() {
+        return iSet.getManual() ? 0 : iSet.getRestInSec();
+    }
+
+    private int phaseLength(int state) {
+        switch (state) {
+            case WARMUP:
+                return iSet.getWarmupInSec();
+            case WORK:
+                return iSet.getWorkInSec();
+            case REST:
+                return iSet.getRestInSec();
+            default:
+                return 0;
+        }
+    }
+
+    /**
+     * The elapsed time at which a phase starts. During a rest the counter is already on
+     * the round that comes after it, so {@code round} is that next round.
+     */
+    int phaseStart(int state, int round) {
+        int warmup = iSet.getWarmupInSec();
+        int work = iSet.getWorkInSec();
+        int rest = timedRestSeconds();
+        switch (state) {
+            case WARMUP:
+                return 0;
+            case WORK:
+                return warmup + (round - 1) * (work + rest);
+            case REST:
+                return warmup + (round - 1) * work + (round - 2) * rest;
+            case MANUAL_REST:
+                return warmup + (round - 1) * work;
+            default:
+                return getTotalSeconds();
+        }
     }
 
 }

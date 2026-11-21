@@ -21,8 +21,20 @@ public interface ICounter {
 
     boolean isPaused();
 
-    /** True while a tick is being replayed late (after the app was frozen); alerts are skipped then. */
-    boolean isCatchingUp();
+    /**
+     * True while the counter reports something that should make no sound or vibration:
+     * a tick replayed late (after the app was frozen), or a skip to another phase.
+     */
+    boolean isSilent();
+
+    /** Ends the current phase now and starts the next one, as if its time had run out. */
+    void skipNext();
+
+    /**
+     * Goes back to the start of the current phase, or to the start of the phase before it
+     * when the current one is only a moment old. From DONE, goes back to the last phase.
+     */
+    void skipPrevious();
 
 }
 	

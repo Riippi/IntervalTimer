@@ -51,14 +51,15 @@
     <string name="next_rest">Next: Rest %1$s</string>
     <string name="next_rest_manual">Next: Rest (manual)</string>
     <string name="rest_tap_to_continue">Tap START when you are ready</string>
-    <string name="last_one">Last one, finish strong</string>
-    <string name="great_work">Great work</string>
+    <string name="last_one">Last round</string>
     <string name="label_elapsed">ELAPSED</string>
     <string name="label_remaining">REMAINING</string>
     <string name="remaining_unlimited">-</string>
     <string name="exit_workout_confirm">Exit active workout?</string>
     <string name="yes">Yes</string>
     <string name="cd_end_workout">End workout</string>
+    <string name="cd_previous_phase">Previous phase</string>
+    <string name="cd_next_phase">Next phase</string>
     <string name="cd_workout_progress">Workout progress</string>
     <string name="cd_workout_progress_percent">Workout progress, %1$d percent</string>
 

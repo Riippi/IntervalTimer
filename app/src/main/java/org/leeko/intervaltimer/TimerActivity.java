@@ -11,6 +11,7 @@ import android.os.Bundle;
 import androidx.preference.PreferenceManager;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -44,6 +45,10 @@ public class TimerActivity extends Activity {
     // The design says 0.45, which is only 2.4:1 against the red rest color; 0.6 keeps
     // the digits clearly dimmed while staying readable (3:1 or better on every phase).
     private static final float PAUSED_DIGITS_ALPHA = 0.6f;
+    // A skip sweeps the digits and the progress bar to the new time instead of jumping.
+    // Short, so the buttons still feel instant; eases out (cubic) so it lands softly.
+    private static final long SWEEP_MS = 380;
+    private static final float DISABLED_ALPHA = 0.35f;
 
     private TextView workoutName;
     private TextView phaseLabel;
@@ -56,6 +61,8 @@ public class TimerActivity extends Activity {
     private TextView pauseLabel;
     private ImageView pauseIcon;
     private View pauseButton;
+    private View previousButton;
+    private View nextButton;
     private SegmentedProgressView progressBar;
 
     private PhasePlan plan;
@@ -64,6 +71,11 @@ public class TimerActivity extends Activity {
     private int displayedColor;
     private ValueAnimator colorAnimator;
     private int lastProgressPercent = -1;
+
+    // The skip sweep: the elapsed time on screen moves from sweepFrom to the counter's real
+    // elapsed time. The real time is read on every frame, so ticks during it just move the end.
+    private ValueAnimator sweepAnimator;
+    private float sweepFrom;
 
     // OnBackInvokedCallback on Android 13+, kept as Object so older devices never load the class.
     private Object backCallback;
@@ -131,6 +143,7 @@ public class TimerActivity extends Activity {
         if (colorAnimator != null) {
             colorAnimator.cancel();
         }
+        stopSweep();
         if (backCallback != null && Build.VERSION.SDK_INT >= 33) {
             BackApi33.unregister(this, backCallback);
             backCallback = null;
@@ -160,6 +173,8 @@ public class TimerActivity extends Activity {
         pauseLabel = (TextView) findViewById(R.id.pauseLabel);
         pauseIcon = (ImageView) findViewById(R.id.pauseIcon);
         pauseButton = findViewById(R.id.pauseButton);
+        previousButton = findViewById(R.id.previousButton);
+        nextButton = findViewById(R.id.nextButton);
         progressBar = (SegmentedProgressView) findViewById(R.id.progressBar);
         if (plan != null) {
             // After a rotation this is a brand new view that has not seen the plan yet.
@@ -197,6 +212,18 @@ public class TimerActivity extends Activity {
             @Override
             public void onClick(View v) {
                 buttonAction();
+            }
+        });
+        previousButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                skip(false);
+            }
+        });
+        nextButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                skip(true);
             }
         });
         findViewById(R.id.endButton).setOnClickListener(new View.OnClickListener() {
@@ -244,6 +271,15 @@ public class TimerActivity extends Activity {
         int round = stats != null ? stats.round : 1;
         int elapsed = stats != null ? stats.elapsed : 0;
 
+        // During a skip sweep the digits, the bar and the totals show a time on its way
+        // to the real one; everything else (color, words, buttons) is already the new phase.
+        int shownElapsed = elapsed;
+        boolean sweeping = false;
+        if (sweepAnimator != null) {
+            shownElapsed = Math.round(swept(elapsed));
+            sweeping = shownElapsed != elapsed;
+        }
+
         // Phase: color + word (the word matters for people who can't tell red from green)
         int colorRes;
         int labelRes;
@@ -276,7 +312,9 @@ public class TimerActivity extends Activity {
         roundText.setText(roundLine(state, rounds, round));
 
         // The big digits: time left in this phase.
-        if (over) {
+        if (sweeping) {
+            digits.setText(Utils.secondsToString(plan.secondsLeft(shownElapsed)));
+        } else if (over) {
             digits.setText(Utils.secondsToString(stats != null ? stats.total : 0));
         } else if (manualWait) {
             digits.setText(R.string.ready_prompt);
@@ -291,7 +329,7 @@ public class TimerActivity extends Activity {
         nextText.setText(nextLine(state, elapsed));
 
         // Progress bar and the two totals
-        progressBar.setElapsedSeconds(over ? plan.totalSeconds() + 1 : elapsed);
+        progressBar.setElapsedSeconds(over && !sweeping ? plan.totalSeconds() + 1 : shownElapsed);
         if (!plan.isUnlimited() && plan.totalSeconds() > 0) {
             int percent = Math.min(100, (over ? plan.totalSeconds() : elapsed) * 100 / plan.totalSeconds());
             if (percent != lastProgressPercent) {
@@ -301,11 +339,19 @@ public class TimerActivity extends Activity {
             }
         }
         if (elapsedText != null) {
-            elapsedText.setText(Utils.secondsToString(elapsed));
+            elapsedText.setText(Utils.secondsToString(shownElapsed));
+        }
+        int remaining = stats != null ? stats.remain : 0;
+        if (sweeping) {
+            remaining = Math.max(0, remaining + elapsed - shownElapsed);
         }
         remainingText.setText(rounds == 0
                 ? getString(R.string.remaining_unlimited)
-                : Utils.secondsToString(stats != null ? stats.remain : 0));
+                : Utils.secondsToString(remaining));
+
+        // Nothing comes after DONE; Previous still goes back to the last round.
+        nextButton.setEnabled(!over);
+        nextButton.setAlpha(over ? DISABLED_ALPHA : 1f);
 
         // The pill: what tapping it will do
         int pauseLabelRes;
@@ -348,7 +394,7 @@ public class TimerActivity extends Activity {
 
     private String nextLine(int state, int elapsed) {
         if (state == BaseTimer.OVER) {
-            return getString(R.string.great_work);
+            return "";   // DONE and "3 rounds complete" already say it
         }
         if (state == BaseTimer.MANUAL_REST) {
             return getString(R.string.rest_tap_to_continue);
@@ -429,6 +475,66 @@ public class TimerActivity extends Activity {
         }
 
         render();
+    }
+
+
+    /** Previous / next phase. The counter jumps at once; the screen sweeps after it. */
+    private void skip(boolean forward) {
+        AppController app = AppController.getInstance();
+        float from = shownElapsedNow();
+        if (forward) {
+            app.skipNext();
+        } else {
+            app.skipPrevious();
+        }
+        startSweep(from);
+    }
+
+    /** The elapsed time the screen shows right now, part way through a sweep or not. */
+    private float shownElapsedNow() {
+        TimerStats stats = AppController.getInstance().getTimerTime();
+        int elapsed = stats != null ? stats.elapsed : 0;
+        return sweepAnimator != null ? swept(elapsed) : elapsed;
+    }
+
+    /** Where the sweep is now on its way from sweepFrom to the real elapsed time. */
+    private float swept(int elapsed) {
+        return sweepFrom + (elapsed - sweepFrom) * sweepAnimator.getAnimatedFraction();
+    }
+
+    private void startSweep(float from) {
+        stopSweep();
+        sweepFrom = from;
+        // With animations turned off in the system settings, ValueAnimator ends at once.
+        final ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(SWEEP_MS);
+        animator.setInterpolator(new DecelerateInterpolator(1.5f));   // cubic ease-out
+        animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                render();
+            }
+        });
+        animator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                if (sweepAnimator == animator) {
+                    sweepAnimator = null;
+                    render();
+                }
+            }
+        });
+        sweepAnimator = animator;
+        animator.start();
+        render();
+    }
+
+    private void stopSweep() {
+        if (sweepAnimator != null) {
+            ValueAnimator animator = sweepAnimator;
+            sweepAnimator = null;
+            animator.cancel();
+        }
     }
 
 

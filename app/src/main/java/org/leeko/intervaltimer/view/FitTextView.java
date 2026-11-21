@@ -17,7 +17,9 @@ import androidx.appcompat.widget.AppCompatTextView;
  */
 public class FitTextView extends AppCompatTextView {
 
-    private static final float MIN_SIZE_SP = 12f;
+    // In dp, not sp: with a large system text size an sp minimum grows too, and the text
+    // could then no longer shrink enough to fit (RESTART in the landscape pill at 200 %).
+    private static final float MIN_SIZE_DP = 12f;
 
     private float maxSizePx;
     private boolean fitHeight = true;
@@ -85,7 +87,7 @@ public class FitTextView extends AppCompatTextView {
 
         String template = text.toString().replaceAll("[0-9]", "0");
         TextPaint paint = new TextPaint(getPaint());
-        float minPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, MIN_SIZE_SP,
+        float minPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, MIN_SIZE_DP,
                 getResources().getDisplayMetrics());
 
         float low = minPx;
