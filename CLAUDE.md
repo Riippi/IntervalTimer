@@ -103,7 +103,7 @@ Shared pieces
 
 ## Design
 
-- `design/redesign/DESIGN_HANDOFF.md` is the source for the look (the mockups next to it are not shipped). The redesign shipped as 2.5. Play Store screenshots are in `design/store-screenshots/`, icon sources (SVG) in `design/icon/`. The Play Store 512x512 listing icon is a separate file the user keeps outside the repo.
+- `design/redesign/DESIGN_HANDOFF.md` is the source for the look (the mockups next to it are not shipped). The redesign shipped as 2.5. Play Store screenshots are in `design/store-screenshots/`, icon sources (SVG) and the Play Store 512x512 listing icon (`play_store_512.png`) in `design/icon/`.
 - Deliberate deviations from the handoff, all user decisions:
   - Rounds `0` is "Unlimited" even though the handoff says rounds 1-99.
   - Time settings are tap-to-pick with `NumberPicker` wheels, no − / + steppers, with 1-second precision.
