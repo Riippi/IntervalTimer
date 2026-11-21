@@ -54,7 +54,7 @@ Sound, calls and background
 ## Release rules
 
 - The release build is shrunk with R8 (`minifyEnabled` and `shrinkResources`): APK about 4.0 MB, bundle about 4.4 MB. `proguard-rules.txt` has no custom rules and none were needed. **Before uploading, run the release build (`assembleRelease`, install `app-release.apk`) through every screen**, because R8 problems only show up there. `app/build/outputs/mapping/release/mapping.txt` decodes crash traces; Play Console gets it automatically from the bundle.
-- Every upload to Play Console needs a **new `versionCode`** in `app/build.gradle`. Play rejects a re-upload of a versionCode that was already used, even on a different track. Bump `versionName` alongside it. The current one is 2.6 (versionCode 9).
+- Every upload to Play Console needs a **new `versionCode`** in `app/build.gradle`. Play rejects a re-upload of a versionCode that was already used, even on a different track. Bump `versionName` alongside it. The current one is 2.7 (versionCode 10).
 - Signing config reads `keystore.properties` (gitignored, along with `*.jks` / `*.keystore`). If the file is absent the project still builds, unsigned. **Never read, print, echo or commit its contents or the keystore.** Passwords and passphrases are the user's: they run `keytool` / `ssh-keygen` themselves in their own terminal.
 - Play Console and account-level settings are done by the user in the browser. Claude cannot reach them.
 - Release notes and store listing copy: **no em dashes**, keep them short.
