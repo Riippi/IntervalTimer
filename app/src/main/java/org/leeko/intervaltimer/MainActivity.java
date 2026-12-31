@@ -181,7 +181,9 @@ public class MainActivity extends AppCompatActivity implements TimeDialog.Notice
         for (int i = 0; i < count; i++) {
             final int position = i;
             TextView chip = (TextView) inflater.inflate(R.layout.chip_workout, chipsRow, false);
-            chip.setText(chipLabel(WorkoutModel.getInstance().getWorkoutCached(i).getName()));
+            String name = WorkoutModel.getInstance().getWorkoutCached(i).getName();
+            chip.setTag(name);   // the whole name, for selectChip()
+            chip.setText(chipLabel(name));
             chip.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -205,7 +207,7 @@ public class MainActivity extends AppCompatActivity implements TimeDialog.Notice
             // The selected chip is the only place that shows the workout's name, so it gets
             // the whole name, up to the width of the screen.
             TextView item = (TextView) chipsRow.getChildAt(i);
-            String name = WorkoutModel.getInstance().getWorkoutCached(i).getName();
+            String name = (String) item.getTag();
             item.setSelected(i == position);
             item.setText(i == position ? name : chipLabel(name));
         }
@@ -253,8 +255,10 @@ public class MainActivity extends AppCompatActivity implements TimeDialog.Notice
      * @param tabId workout to show afterwards
      */
     public void updateWholeTabView(int tabId) {
-        adapter.notifyDataSetChanged();
+        // Chips first: when the last workout was deleted the pager moves to another page
+        // inside notifyDataSetChanged(), and that already selects a chip.
         buildChips();
+        adapter.notifyDataSetChanged();
 
         int count = WorkoutModel.getInstance().getWorkoutAmount();
         int tab = Math.max(0, Math.min(tabId, count - 1));
