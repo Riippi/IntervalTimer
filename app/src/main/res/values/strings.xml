@@ -7,6 +7,8 @@
     <string name="manual_title">Manual rest</string>
     <string name="set">Set</string>
     <string name="cancel">Cancel</string>
+    <string name="unit_minutes">min</string>
+    <string name="unit_seconds">sec</string>
     <string name="start_button">START</string>
 
 
@@ -57,8 +59,9 @@
     <string name="last_one">Last round</string>
     <string name="label_elapsed">elapsed</string>
     <string name="label_remaining">left</string>
-    <string name="exit_workout_confirm">Exit active workout?</string>
-    <string name="yes">Yes</string>
+    <string name="exit_workout_confirm">End workout?</string>
+    <string name="exit_workout_keep">Keep going</string>
+    <string name="exit_workout_end">End</string>
     <string name="cd_end_workout">End workout</string>
     <string name="cd_previous_phase">Previous phase</string>
     <string name="cd_next_phase">Next phase</string>
@@ -89,6 +92,7 @@
     <string name="sheet_delete">Delete workout</string>
     <string name="sheet_name_label">Workout name</string>
     <string name="sheet_save">Save</string>
+    <string name="workout_default_name">New workout</string>
     <string name="workout_copy_name">%1$s copy</string>
     <string name="workout_deleted">Deleted \u201c%1$s\u201d</string>
     <string name="undo">Undo</string>

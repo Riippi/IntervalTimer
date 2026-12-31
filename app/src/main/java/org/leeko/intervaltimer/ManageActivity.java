@@ -105,6 +105,9 @@ public class ManageActivity extends AppCompatActivity implements WorkoutMenuShee
     }
 
     private void addWorkout() {
+        if (getSupportFragmentManager().findFragmentByTag("menu") != null) {
+            return;   // a second quick tap, the name is already being asked
+        }
         if (WorkoutModel.getInstance().getWorkoutAmount() >= MAX_WORKOUTS) {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.cant_add_workout_title)
@@ -113,9 +116,10 @@ public class ManageActivity extends AppCompatActivity implements WorkoutMenuShee
                     .show();
             return;
         }
-        WorkoutModel.getInstance().addWorkout();
+        int position = WorkoutModel.getInstance().addWorkout();
         adapter.reload();
         list.scrollToPosition(adapter.getItemCount() - 1);
+        WorkoutMenuSheet.newInstanceForNew(position).show(getSupportFragmentManager(), "menu");
     }
 
 

@@ -153,6 +153,9 @@ public class MainActivity extends AppCompatActivity implements TimeDialog.Notice
     }
 
     private void addWorkout() {
+        if (getSupportFragmentManager().findFragmentByTag("menu") != null) {
+            return;   // a second quick tap, the name is already being asked
+        }
         if (WorkoutModel.getInstance().getWorkoutAmount() >= MAX_WORKOUTS) {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.cant_add_workout_title)
@@ -162,7 +165,8 @@ public class MainActivity extends AppCompatActivity implements TimeDialog.Notice
             return;
         }
         // Adds it and calls updateWholeTabView() to show and select it
-        WorkoutModel.getInstance().addWorkout();
+        int position = WorkoutModel.getInstance().addWorkout();
+        WorkoutMenuSheet.newInstanceForNew(position).show(getSupportFragmentManager(), "menu");
     }
 
 

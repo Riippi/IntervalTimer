@@ -683,12 +683,12 @@ public class TimerActivity extends Activity {
         new MaterialAlertDialogBuilder(this)
                 .setMessage(R.string.exit_workout_confirm)
                 .setCancelable(false)
-                .setPositiveButton(R.string.yes, new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(R.string.exit_workout_end, new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface dialog, int id) {
                         goBack();
                     }
                 })
-                .setNegativeButton(R.string.cancel, new android.content.DialogInterface.OnClickListener() {
+                .setNegativeButton(R.string.exit_workout_keep, new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface dialog, int id) {
                         if (resumeOnCancel) {
                             AppController.resumeTimer();

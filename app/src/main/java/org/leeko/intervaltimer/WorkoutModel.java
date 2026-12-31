@@ -463,13 +463,14 @@ public class WorkoutModel {
     /**
      * Create new workout and add it
      */
-    public void addWorkout() {
+    public int addWorkout() {
 
         int newTabId = hash.size();
 
         Workout workout = new Workout();
         workout.setTabId(newTabId);
-        workout.setName("new workout");
+        workout.setName(appContext.getString(R.string.workout_default_name));
+        workout.setWarmupSec(10);   // so START does not go straight into work
         saveWorkout(workout);
 
        // ContentValues values = workout.getContentValues();
@@ -477,7 +478,7 @@ public class WorkoutModel {
 
        // loadAllWorkouts();
         showOnMainScreen(newTabId);
-
+        return newTabId;
     }
 
 

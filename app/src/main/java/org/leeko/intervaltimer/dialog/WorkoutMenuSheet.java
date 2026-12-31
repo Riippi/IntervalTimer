@@ -55,6 +55,7 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
 
     private static final String ARG_POSITION = "position";
     private static final String ARG_SHOW_MANAGE = "showManage";
+    private static final String ARG_NEW = "new";
     private static final int MAX_WORKOUTS = 10;
     private static final float DISABLED_ALPHA = 0.35f;
 
@@ -82,6 +83,20 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
         return sheet;
     }
 
+    /**
+     * For a workout that was just added: only asks for its name. Cancel, Back or an empty
+     * name keep the default one.
+     */
+    public static WorkoutMenuSheet newInstanceForNew(int position) {
+        WorkoutMenuSheet sheet = newInstance(position, false);
+        sheet.requireArguments().putBoolean(ARG_NEW, true);
+        return sheet;
+    }
+
+    private boolean isForNew() {
+        return requireArguments().getBoolean(ARG_NEW, false);
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -102,7 +117,13 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         BottomSheetDialog dialog = (BottomSheetDialog) super.onCreateDialog(savedInstanceState);
         // Lift the sheet above the keyboard while renaming.
-        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        int keyboard = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+        if (isForNew()) {
+            // The name field is open from the start; the window has to ask for the keyboard,
+            // because showSoftInput() does nothing before the window has focus.
+            keyboard |= WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE;
+        }
+        dialog.getWindow().setSoftInputMode(keyboard);
         return dialog;
     }
 
@@ -202,6 +223,10 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
         });
 
         bind();
+        if (isForNew()) {
+            startRename();
+            renameInput.selectAll();   // typing replaces the default name
+        }
         return view;
     }
 
@@ -289,6 +314,10 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
     }
 
     private void stopRename() {
+        if (isForNew()) {
+            dismiss();
+            return;
+        }
         InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) {
             imm.hideSoftInputFromWindow(renameInput.getWindowToken(), 0);

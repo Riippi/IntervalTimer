@@ -91,7 +91,7 @@ public class TimeDialog extends DialogFragment {
         seconds.setMaxValue(59);
         seconds.setMinValue(0);
         seconds.setValue(sec);
-        seconds.setWrapSelectorWheel(false);
+        seconds.setWrapSelectorWheel(true);   // 59 goes on to 00; the minutes stay as they are
         seconds.setDisplayedValues(nums);
         seconds.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
         PickerText.enlarge(seconds);
