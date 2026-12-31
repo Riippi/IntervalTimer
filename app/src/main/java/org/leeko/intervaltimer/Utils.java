@@ -65,28 +65,12 @@ public class Utils
 
 
     /**
-     * Makes a string out of int values. Zero padding for seconds.
-     * @param aMin
-     * @param aSec
-     * @return
+     * The big timer digits: "2:05", but only the seconds ("42", "8") under a minute, so they
+     * can be drawn much bigger.
      */
-	public static String integersToString(int aMin, int aSec) {
-
-		String dd = "";
-
-		dd += aMin;
-		dd += ":";
-
-		if (aSec < 10)
-		{
-			dd += "0";
-		}
-
-		dd += aSec;
-
-		return dd;
-	}
-
+    public static String phaseSecondsToString(int seconds) {
+        return seconds < 60 ? String.valueOf(Math.max(0, seconds)) : secondsToString(seconds);
+    }
 
 
     /**

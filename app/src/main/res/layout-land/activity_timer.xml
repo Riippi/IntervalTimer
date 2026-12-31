@@ -37,6 +37,24 @@
             android:textColor="@color/on_phase"
             android:textSize="22sp" />
 
+        <TextView
+            android:id="@+id/pausedPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_paused_pill"
+            android:letterSpacing="0.1"
+            android:maxLines="1"
+            android:paddingBottom="6dp"
+            android:paddingEnd="14dp"
+            android:paddingStart="14dp"
+            android:paddingTop="6dp"
+            android:text="@string/state_paused"
+            android:textColor="@color/on_dark_pill"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
         <ImageButton
             android:id="@+id/endButton"
             android:layout_width="48dp"
@@ -66,54 +84,47 @@
             android:textColor="@color/on_phase"
             android:textSize="800sp" />
 
+        <!-- Bottom aligned, so the buttons stay put when the lines above them change. -->
         <LinearLayout
             android:layout_width="236dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_marginStart="24dp"
-            android:orientation="vertical">
+            android:gravity="bottom"
+            android:orientation="vertical"
+            android:paddingBottom="12dp">
 
-            <TextView
+            <org.leeko.intervaltimer.view.FitTextView
                 android:id="@+id/nextText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="23dp"
                 android:textColor="@color/on_phase_secondary"
                 android:textSize="18sp" />
 
-            <TextView
-                android:id="@+id/remainingLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:letterSpacing="0.08"
-                android:text="@string/label_remaining"
-                android:textColor="@color/on_phase_secondary"
-                android:textSize="12sp" />
-
-            <TextView
+            <org.leeko.intervaltimer.view.FitTextView
                 android:id="@+id/remainingText"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="10dp"
                 android:fontFeatureSettings="tnum"
                 android:textColor="@color/on_phase"
-                android:textSize="30sp" />
+                android:textSize="28sp" />
 
-            <TextView
-                android:id="@+id/pausedPill"
+            <!-- Takes the place of the time left when the workout is done. -->
+            <Button
+                android:id="@+id/restartButton"
+                style="?android:attr/borderlessButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_paused_pill"
-                android:letterSpacing="0.1"
-                android:paddingBottom="6dp"
-                android:paddingEnd="14dp"
-                android:paddingStart="14dp"
-                android:paddingTop="6dp"
-                android:text="@string/state_paused"
-                android:textColor="@color/on_dark_pill"
-                android:textSize="14sp"
-                android:visibility="invisible" />
+                android:minHeight="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_pill_on_phase"
+                android:paddingEnd="24dp"
+                android:paddingStart="24dp"
+                android:text="@string/button_restart_workout"
+                android:textAllCaps="false"
+                android:textColor="@color/on_phase"
+                android:textSize="17sp"
+                android:visibility="gone" />
 
             <!-- Previous phase, the pause pill, next phase. -->
             <LinearLayout
@@ -146,14 +157,7 @@
                     android:orientation="horizontal">
 
                     <!-- No icon here: next to the skip buttons the pill is too narrow for
-                         an icon and RESTART (as in the design's landscape variant). -->
-                    <ImageView
-                        android:id="@+id/pauseIcon"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_pause"
-                        android:visibility="gone" />
+                         one (as in the design's landscape variant). -->
 
                     <!-- Shrinks below 17sp only when a large system text size would not fit. -->
                     <org.leeko.intervaltimer.view.FitTextView
@@ -183,7 +187,7 @@
     <org.leeko.intervaltimer.view.SegmentedProgressView
         android:id="@+id/progressBar"
         android:layout_width="match_parent"
-        android:layout_height="10dp"
+        android:layout_height="12dp"
         android:layout_marginTop="8dp" />
 
 </LinearLayout>

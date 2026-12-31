@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Running timer, portrait: full sizes. See values/dimens.xml. -->
+    <dimen name="timer_top_row_height">72dp</dimen>
+    <dimen name="timer_phase_label_size">64sp</dimen>
+    <dimen name="timer_round_size">24sp</dimen>
+    <dimen name="timer_round_margin">4dp</dimen>
+    <dimen name="timer_next_size">20sp</dimen>
+    <dimen name="timer_next_margin">30dp</dimen>
+    <dimen name="timer_totals_size">26sp</dimen>
+    <dimen name="timer_totals_margin">10dp</dimen>
+    <dimen name="timer_controls_margin">18dp</dimen>
+    <dimen name="timer_pill_height">72dp</dimen>
+    <dimen name="timer_skip_size">64dp</dimen>
+    <dimen name="timer_bottom_padding">24dp</dimen>
+</resources>

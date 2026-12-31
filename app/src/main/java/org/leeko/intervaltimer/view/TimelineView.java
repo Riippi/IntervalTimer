@@ -93,7 +93,7 @@ public class TimelineView extends View {
         if (plan.isUnlimited()) {
             fixed += gap + DOT_COUNT * dot + (DOT_COUNT - 1) * dot;
         }
-        float[] widths = segmentWidths(width - fixed, minSegment);
+        float[] widths = plan.segmentWidths(width - fixed, minSegment);
 
         float left = getPaddingLeft();
         float top = getPaddingTop();
@@ -116,35 +116,6 @@ public class TimelineView extends View {
                 canvas.drawCircle(left + dot / 2f + d * dot * 2f, cy, dot / 2f, dotPaint);
             }
         }
-    }
-
-    /** Widths proportional to each phase's seconds, but never thinner than the minimum. */
-    private float[] segmentWidths(float available, float minWidth) {
-        int count = plan.count();
-        float[] widths = new float[count];
-        boolean[] pinned = new boolean[count];
-        float remaining = Math.max(available, minWidth * count);
-        float seconds = plan.totalSeconds();
-
-        boolean changed = true;
-        while (changed) {
-            changed = false;
-            for (int i = 0; i < count; i++) {
-                if (!pinned[i] && seconds > 0 && remaining * plan.seconds(i) / seconds < minWidth) {
-                    pinned[i] = true;
-                    widths[i] = minWidth;
-                    remaining -= minWidth;
-                    seconds -= plan.seconds(i);
-                    changed = true;
-                }
-            }
-        }
-        for (int i = 0; i < count; i++) {
-            if (!pinned[i]) {
-                widths[i] = seconds > 0 ? remaining * plan.seconds(i) / seconds : minWidth;
-            }
-        }
-        return widths;
     }
 
     private Paint paintFor(int kind) {

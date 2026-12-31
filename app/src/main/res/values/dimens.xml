@@ -4,4 +4,19 @@
          tablets (smallest width 600dp or more) the cards and buttons stop at this width and
          are centered instead of stretching across the whole screen. -->
     <dimen name="content_max_width">10000dp</dimen>
+
+    <!-- Running timer, portrait. These are the sizes for short screens (under 720dp), where
+         everything around the digits has to give way to them; values-h720dp has the full ones. -->
+    <dimen name="timer_top_row_height">56dp</dimen>
+    <dimen name="timer_phase_label_size">44sp</dimen>
+    <dimen name="timer_round_size">19sp</dimen>
+    <dimen name="timer_round_margin">0dp</dimen>
+    <dimen name="timer_next_size">18sp</dimen>
+    <dimen name="timer_next_margin">12dp</dimen>
+    <dimen name="timer_totals_size">22sp</dimen>
+    <dimen name="timer_totals_margin">8dp</dimen>
+    <dimen name="timer_controls_margin">12dp</dimen>
+    <dimen name="timer_pill_height">64dp</dimen>
+    <dimen name="timer_skip_size">60dp</dimen>
+    <dimen name="timer_bottom_padding">16dp</dimen>
 </resources>

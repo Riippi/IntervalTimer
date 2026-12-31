@@ -15,15 +15,18 @@ import org.leeko.intervaltimer.R;
 
 /**
  * The running timer's progress bar: one rounded segment per phase, as wide as the phase
- * is long. Finished parts are solid black, what is left is black at 18 %.
+ * is long. Finished parts are solid black, what is left is only an outline (a translucent
+ * fill was 1.4:1 against the phase colors, too faint to see from a distance).
  */
 public class SegmentedProgressView extends View {
 
-    private static final float HEIGHT_DP = 10f;
+    private static final float HEIGHT_DP = 12f;
     private static final float GAP_DP = 4f;
-    private static final float RADIUS_DP = 5f;
+    private static final float DENSE_GAP_DP = 3f;
+    private static final float MIN_SEGMENT_DP = 12f;   // thinner outlines look like a row of beads
+    private static final float OUTLINE_DP = 2f;
 
-    private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF segment = new RectF();
     private final Path clip = new Path();
@@ -39,7 +42,9 @@ public class SegmentedProgressView extends View {
     public SegmentedProgressView(Context context, AttributeSet attrs) {
         super(context, attrs);
         density = context.getResources().getDisplayMetrics().density;
-        trackPaint.setColor(ContextCompat.getColor(context, R.color.on_phase_track));
+        outlinePaint.setColor(ContextCompat.getColor(context, R.color.on_phase));
+        outlinePaint.setStyle(Paint.Style.STROKE);
+        outlinePaint.setStrokeWidth(OUTLINE_DP * density);
         fillPaint.setColor(ContextCompat.getColor(context, R.color.on_phase));
         setContentDescription(context.getString(R.string.cd_workout_progress));
     }
@@ -71,32 +76,44 @@ public class SegmentedProgressView extends View {
 
         int count = plan.count();
         float width = getWidth() - getPaddingLeft() - getPaddingRight();
-        float height = getHeight() - getPaddingTop() - getPaddingBottom();
-
-        // With very many phases (99 rounds) the usual gap would eat the whole bar.
-        float gap = Math.min(GAP_DP * density, count > 1 ? width * 0.25f / (count - 1) : 0f);
-        float usable = width - gap * (count - 1);
-
+        float minSegment = MIN_SEGMENT_DP * density;
         float left = getPaddingLeft();
-        float top = getPaddingTop();
-        for (int i = 0; i < count; i++) {
-            float segmentWidth = usable * plan.seconds(i) / plan.totalSeconds();
-            segment.set(left, top, left + segmentWidth, top + height);
 
-            float radius = Math.min(RADIUS_DP * density, Math.min(segmentWidth, height) / 2f);
-            canvas.drawRoundRect(segment, radius, radius, trackPaint);
-
-            float fill = plan.fill(i, elapsedSeconds);
-            if (fill > 0f) {
-                canvas.save();
-                clip.reset();
-                clip.addRoundRect(segment, radius, radius, Path.Direction.CW);
-                canvas.clipPath(clip);
-                canvas.drawRect(segment.left, segment.top,
-                        segment.left + segmentWidth * fill, segment.bottom, fillPaint);
-                canvas.restore();
-            }
-            left += segmentWidth + gap;
+        float gap = GAP_DP * density;
+        if (minSegment * count + gap * (count - 1) > width) {
+            gap = DENSE_GAP_DP * density;
         }
+        if (minSegment * count + gap * (count - 1) > width) {
+            // Too many phases to tell apart (over 12 rounds or so on a phone): one plain bar.
+            drawSegment(canvas, left, width,
+                    Math.min(1f, elapsedSeconds / (float) plan.totalSeconds()));
+            return;
+        }
+
+        float[] widths = plan.segmentWidths(width - gap * (count - 1), minSegment);
+        for (int i = 0; i < count; i++) {
+            drawSegment(canvas, left, widths[i], plan.fill(i, elapsedSeconds));
+            left += widths[i] + gap;
+        }
+    }
+
+    private void drawSegment(Canvas canvas, float left, float width, float fill) {
+        float top = getPaddingTop();
+        float bottom = getHeight() - getPaddingBottom();
+        float radius = Math.min(width, bottom - top) / 2f;
+
+        if (fill > 0f) {
+            segment.set(left, top, left + width, bottom);
+            canvas.save();
+            clip.reset();
+            clip.addRoundRect(segment, radius, radius, Path.Direction.CW);
+            canvas.clipPath(clip);
+            canvas.drawRect(left, top, left + width * fill, bottom, fillPaint);
+            canvas.restore();
+        }
+        // A stroke is centered on its path, so pull the path in by half of it.
+        float inset = outlinePaint.getStrokeWidth() / 2f;
+        segment.set(left + inset, top + inset, left + width - inset, bottom - inset);
+        canvas.drawRoundRect(segment, radius - inset, radius - inset, outlinePaint);
     }
 }

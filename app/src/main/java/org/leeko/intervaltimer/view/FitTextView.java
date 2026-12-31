@@ -1,9 +1,14 @@
 package org.leeko.intervaltimer.view;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.text.Layout;
+import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
 import android.util.AttributeSet;
 import android.util.TypedValue;
+import android.view.ViewGroup;
+
 import androidx.appcompat.widget.AppCompatTextView;
 
 /**
@@ -12,8 +17,11 @@ import androidx.appcompat.widget.AppCompatTextView;
  * <p>
  * The size is worked out from a template where every digit is a 0. With tabular figures
  * (all digits the same width) the size therefore stays still while the digits tick, and
- * only changes when the text gets longer or shorter (for example 10:00 to 9:59).
- * Give it a fixed size in the layout (match_parent or a weight), not wrap_content.
+ * only changes when the text gets longer or shorter (for example 10:00 to 9:59). A single
+ * digit counts as two, so 10 to 9 does not make the last seconds jump in size.
+ * Spans that change the size or font of a part of the text are measured too.
+ * Give it a fixed width in the layout (match_parent or a weight). With a wrap_content width
+ * it is as wide as its text, and only shrinks when the parent has no more room to give.
  */
 public class FitTextView extends AppCompatTextView {
 
@@ -40,16 +48,16 @@ public class FitTextView extends AppCompatTextView {
         setIncludeFontPadding(false);
     }
 
-    /** The largest size to ever use, in sp. Defaults to the textSize set in the layout. */
-    public void setMaxTextSizeSp(float sp) {
-        maxSizePx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp,
-                getResources().getDisplayMetrics());
+    /** The largest size to ever use, in pixels. Defaults to the textSize set in the layout. */
+    public void setMaxTextSizePx(float px) {
+        maxSizePx = px;
         refit();
     }
 
     /**
      * How much of the font's full line height has to fit inside the view. Digits have no
-     * descenders, so a value below 1 (for example 0.85) lets them grow a little bigger.
+     * descenders, so a value below 1 lets them grow bigger. The line may then be taller than
+     * the view; it is still drawn centered, see {@link #onDraw}.
      */
     public void setHeightFactor(float factor) {
         this.heightFactor = factor;
@@ -74,8 +82,47 @@ public class FitTextView extends AppCompatTextView {
         refit();
     }
 
+    /**
+     * TextView top-aligns (and clips) a line that is taller than the view. With a height
+     * factor below 1 the digits themselves still fit, so draw that line centered instead.
+     */
+    @Override
+    protected void onDraw(Canvas canvas) {
+        Layout layout = getLayout();
+        int available = getHeight() - getPaddingTop() - getPaddingBottom();
+        if (layout == null || layout.getHeight() <= available) {
+            super.onDraw(canvas);
+            return;
+        }
+        getPaint().setColor(getCurrentTextColor());
+        canvas.save();
+        canvas.translate(getCompoundPaddingLeft(),
+                getPaddingTop() + (available - layout.getHeight()) / 2f);
+        layout.draw(canvas);
+        canvas.restore();
+    }
+
+    private boolean wrapsWidth() {
+        return getLayoutParams() != null
+                && getLayoutParams().width == ViewGroup.LayoutParams.WRAP_CONTENT;
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (wrapsWidth() && MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+            // The current width only says how wide the previous text was; the limit is here.
+            fitInto(MeasureSpec.getSize(widthMeasureSpec) - getPaddingLeft() - getPaddingRight(), false);
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
     private void refit() {
-        int availableWidth = getWidth() - getPaddingLeft() - getPaddingRight();
+        if (!wrapsWidth()) {
+            fitInto(getWidth() - getPaddingLeft() - getPaddingRight(), fitHeight);
+        }
+    }
+
+    private void fitInto(int availableWidth, boolean fitHeight) {
         int availableHeight = getHeight() - getPaddingTop() - getPaddingBottom();
         CharSequence text = getText();
         if (availableWidth <= 0 || text == null || text.length() == 0) {
@@ -85,7 +132,16 @@ public class FitTextView extends AppCompatTextView {
             return;
         }
 
-        String template = text.toString().replaceAll("[0-9]", "0");
+        SpannableStringBuilder template = new SpannableStringBuilder(text);
+        for (int i = 0; i < template.length(); i++) {
+            char c = template.charAt(i);
+            if (c > '0' && c <= '9') {
+                template.replace(i, i + 1, "0");
+            }
+        }
+        if (template.length() == 1 && template.charAt(0) == '0') {
+            template.append('0');
+        }
         TextPaint paint = new TextPaint(getPaint());
         float minPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, MIN_SIZE_DP,
                 getResources().getDisplayMetrics());
@@ -95,7 +151,7 @@ public class FitTextView extends AppCompatTextView {
         for (int i = 0; i < 12; i++) {
             float mid = (low + high) / 2f;
             paint.setTextSize(mid);
-            boolean fits = paint.measureText(template) <= availableWidth;
+            boolean fits = Layout.getDesiredWidth(template, paint) <= availableWidth;
             if (fits && fitHeight) {
                 TextPaint.FontMetrics fm = paint.getFontMetrics();
                 fits = (fm.descent - fm.ascent) * heightFactor <= availableHeight;

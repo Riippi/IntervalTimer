@@ -211,6 +211,38 @@ public final class PhasePlan {
         return index + 1 < kinds.length && kinds[index + 1] == PhasePlan.WORK;
     }
 
+    /**
+     * How wide to draw each segment in a bar: proportional to its seconds, but never thinner
+     * than the minimum. If not even the minimum fits, the widths add up to more than available.
+     */
+    public float[] segmentWidths(float available, float minWidth) {
+        int count = kinds.length;
+        float[] widths = new float[count];
+        boolean[] pinned = new boolean[count];
+        float remaining = Math.max(available, minWidth * count);
+        float left = length;
+
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (int i = 0; i < count; i++) {
+                if (!pinned[i] && left > 0 && remaining * seconds[i] / left < minWidth) {
+                    pinned[i] = true;
+                    widths[i] = minWidth;
+                    remaining -= minWidth;
+                    left -= seconds[i];
+                    changed = true;
+                }
+            }
+        }
+        for (int i = 0; i < count; i++) {
+            if (!pinned[i]) {
+                widths[i] = left > 0 ? remaining * seconds[i] / left : minWidth;
+            }
+        }
+        return widths;
+    }
+
     private static float clamp(float value) {
         return value < 0f ? 0f : (value > 1f ? 1f : value);
     }

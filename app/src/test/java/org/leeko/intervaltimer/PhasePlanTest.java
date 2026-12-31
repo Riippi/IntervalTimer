@@ -142,4 +142,24 @@ public class PhasePlanTest {
         assertEquals(-1, plan.next(0));
         assertEquals(0, plan.secondsLeft(5));
     }
+
+    @Test
+    public void segmentWidthsAreProportionalButNeverTooThin() {
+        // warm-up 10, then 2 x 300 work with 90 rest between: 700 seconds in 700 px
+        float[] widths = PhasePlan.build(10, 300, 90, 2, false).segmentWidths(700f, 20f);
+
+        assertEquals(20f, widths[0], 0.01f);                 // would be 10
+        assertEquals(widths[1], widths[3], 0.01f);
+        assertEquals(300f / 90f, widths[1] / widths[2], 0.01f);
+        assertEquals(700f, widths[0] + widths[1] + widths[2] + widths[3], 0.01f);
+    }
+
+    @Test
+    public void bigDigitsDropTheMinutesUnderAMinute() {
+        assertEquals("10:00", Utils.phaseSecondsToString(600));
+        assertEquals("1:00", Utils.phaseSecondsToString(60));
+        assertEquals("59", Utils.phaseSecondsToString(59));
+        assertEquals("8", Utils.phaseSecondsToString(8));
+        assertEquals("0", Utils.phaseSecondsToString(0));
+    }
 }

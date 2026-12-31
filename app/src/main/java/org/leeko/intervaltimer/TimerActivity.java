@@ -6,9 +6,15 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import androidx.preference.PreferenceManager;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextPaint;
+import android.text.style.MetricAffectingSpan;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
@@ -49,17 +55,22 @@ public class TimerActivity extends Activity {
     // Short, so the buttons still feel instant; eases out (cubic) so it lands softly.
     private static final long SWEEP_MS = 380;
     private static final float DISABLED_ALPHA = 0.35f;
+    private static final float DIGITS_LETTER_SPACING = -0.05f;   // as in the layouts
+    private static final float TOTALS_LABEL_SCALE = 0.62f;
 
     private TextView workoutName;
+    private View root;
     private TextView phaseLabel;
     private TextView roundText;
     private FitTextView digits;
     private TextView nextText;
     private TextView pausedPill;
-    private TextView elapsedText;     // portrait only
-    private TextView remainingText;
+    private View totalsRow;           // portrait only
+    private FitTextView elapsedText;  // portrait only
+    private FitTextView remainingText;
+    private Button restartButton;
     private TextView pauseLabel;
-    private ImageView pauseIcon;
+    private ImageView pauseIcon;      // portrait only
     private View pauseButton;
     private View previousButton;
     private View nextButton;
@@ -162,14 +173,17 @@ public class TimerActivity extends Activity {
 
 
     private void bindViews() {
+        root = findViewById(R.id.timerRoot);
         workoutName = (TextView) findViewById(R.id.workoutName);
         phaseLabel = (TextView) findViewById(R.id.phaseLabel);
         roundText = (TextView) findViewById(R.id.roundText);
         digits = (FitTextView) findViewById(R.id.digits);
         nextText = (TextView) findViewById(R.id.nextText);
         pausedPill = (TextView) findViewById(R.id.pausedPill);
-        elapsedText = (TextView) findViewById(R.id.elapsedText);
-        remainingText = (TextView) findViewById(R.id.remainingText);
+        totalsRow = findViewById(R.id.totalsRow);
+        elapsedText = (FitTextView) findViewById(R.id.elapsedText);
+        remainingText = (FitTextView) findViewById(R.id.remainingText);
+        restartButton = (Button) findViewById(R.id.restartButton);
         pauseLabel = (TextView) findViewById(R.id.pauseLabel);
         pauseIcon = (ImageView) findViewById(R.id.pauseIcon);
         pauseButton = findViewById(R.id.pauseButton);
@@ -185,17 +199,35 @@ public class TimerActivity extends Activity {
             workoutName.setTypeface(Fonts.inter(this, 600));
         }
         phaseLabel.setTypeface(Fonts.spaceGrotesk(this, 700));
+        if (phaseLabel instanceof FitTextView) {
+            // Its height follows the text, so only the width may limit the size: otherwise
+            // WORK would stay as small as WARM-UP had to be on a narrow screen.
+            ((FitTextView) phaseLabel).setFitHeight(false);
+        }
         roundText.setTypeface(Fonts.inter(this, 600));
         digits.setTypeface(Fonts.spaceGrotesk(this, 700));
-        digits.setHeightFactor(0.85f);
+        // The digits are only 0.55 of the font's line height; the rest is air around them.
+        digits.setHeightFactor(0.66f);
         nextText.setTypeface(Fonts.inter(this, 500));
         pausedPill.setTypeface(Fonts.inter(this, 700));
         remainingText.setTypeface(Fonts.spaceGrotesk(this, 600));
         pauseLabel.setTypeface(Fonts.spaceGrotesk(this, 700));
-        ((TextView) findViewById(R.id.remainingLabel)).setTypeface(Fonts.inter(this, 700));
+        remainingText.setFitHeight(false);
+        restartButton.setTypeface(Fonts.inter(this, 600));
         if (elapsedText != null) {
             elapsedText.setTypeface(Fonts.spaceGrotesk(this, 600));
-            ((TextView) findViewById(R.id.elapsedLabel)).setTypeface(Fonts.inter(this, 700));
+            elapsedText.setFitHeight(false);
+        }
+
+        // At a very large system text size these would push the digits and buttons out.
+        capTextScale(pausedPill, 1.3f);
+        if (isLandscapeLayout()) {
+            ((FitTextView) nextText).setFitHeight(false);
+            capTextScale(phaseLabel, 1.2f);
+            capTextScale(roundText, 1.3f);
+            capTextScale(nextText, 1.3f);
+            capTextScale(remainingText, 1.3f);
+            capTextScale(restartButton, 1.3f);
         }
 
         // TalkBack: announce phase changes, and describe the pill as a button.
@@ -208,6 +240,25 @@ public class TimerActivity extends Activity {
             }
         });
 
+        // During a manual rest a tap anywhere starts the next round. render() turns this on and
+        // off. Screen readers use the START button, so the whole screen is not one to them.
+        root.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (AppController.getInstance().getTimerState() == BaseTimer.MANUAL_REST) {
+                    buttonAction();
+                }
+            }
+        });
+        ViewCompat.setImportantForAccessibility(root, ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_NO);
+
+        restartButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AppController.getInstance().startTimer();
+                render();
+            }
+        });
         pauseButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -232,6 +283,26 @@ public class TimerActivity extends Activity {
                 requestExit();
             }
         });
+    }
+
+
+    /** The landscape layout has no elapsed time. */
+    private boolean isLandscapeLayout() {
+        return elapsedText == null;
+    }
+
+    /** Follow the system text size, but only up to maxScale times the normal size. */
+    private void capTextScale(TextView view, float maxScale) {
+        float scale = getResources().getConfiguration().fontScale;
+        if (scale <= maxScale) {
+            return;
+        }
+        float px = view.getTextSize() * maxScale / scale;
+        if (view instanceof FitTextView) {
+            ((FitTextView) view).setMaxTextSizePx(px);
+        } else {
+            view.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
+        }
     }
 
 
@@ -311,22 +382,26 @@ public class TimerActivity extends Activity {
         }
         roundText.setText(roundLine(state, rounds, round));
 
-        // The big digits: time left in this phase.
+        // The big digits: time left in this phase. The tight letter spacing is for digits only,
+        // in READY? it would make the letters touch.
+        boolean showReady = manualWait && !sweeping;
+        digits.setLetterSpacing(showReady ? 0f : DIGITS_LETTER_SPACING);
         if (sweeping) {
-            digits.setText(Utils.secondsToString(plan.secondsLeft(shownElapsed)));
+            digits.setText(Utils.phaseSecondsToString(plan.secondsLeft(shownElapsed)));
         } else if (over) {
             digits.setText(Utils.secondsToString(stats != null ? stats.total : 0));
-        } else if (manualWait) {
+        } else if (showReady) {
             digits.setText(R.string.ready_prompt);
         } else if (stats != null) {
-            digits.setText(Utils.integersToString(stats.min, stats.sec));
+            digits.setText(Utils.phaseSecondsToString(stats.min * 60 + stats.sec));
         } else {
-            digits.setText(Utils.secondsToString(0));
+            digits.setText(Utils.phaseSecondsToString(0));
         }
         digits.setAlpha(showPaused ? PAUSED_DIGITS_ALPHA : 1f);
-        pausedPill.setVisibility(showPaused ? View.VISIBLE : View.INVISIBLE);
+        pausedPill.setVisibility(showPaused ? View.VISIBLE : View.GONE);
 
-        nextText.setText(nextLine(state, elapsed));
+        nextText.setText(nextLine(state, elapsed, round));
+        root.setClickable(manualWait);
 
         // Progress bar and the two totals
         progressBar.setElapsedSeconds(over && !sweeping ? plan.totalSeconds() + 1 : shownElapsed);
@@ -339,15 +414,23 @@ public class TimerActivity extends Activity {
             }
         }
         if (elapsedText != null) {
-            elapsedText.setText(Utils.secondsToString(shownElapsed));
+            elapsedText.setText(withLabel(shownElapsed, R.string.label_elapsed));
         }
         int remaining = stats != null ? stats.remain : 0;
         if (sweeping) {
             remaining = Math.max(0, remaining + elapsed - shownElapsed);
         }
-        remainingText.setText(rounds == 0
-                ? getString(R.string.remaining_unlimited)
-                : Utils.secondsToString(remaining));
+        remainingText.setText(withLabel(remaining, R.string.label_remaining));
+
+        // Unlimited rounds have no time left to show. When the workout is done the totals
+        // say nothing new, and the restart button takes their place.
+        if (totalsRow != null) {
+            totalsRow.setVisibility(over ? View.GONE : View.VISIBLE);
+            remainingText.setVisibility(rounds == 0 ? View.INVISIBLE : View.VISIBLE);
+        } else {
+            remainingText.setVisibility(over ? View.GONE : rounds == 0 ? View.INVISIBLE : View.VISIBLE);
+        }
+        restartButton.setVisibility(over ? View.VISIBLE : View.GONE);
 
         // Nothing comes after DONE; Previous still goes back to the last round.
         nextButton.setEnabled(!over);
@@ -357,7 +440,7 @@ public class TimerActivity extends Activity {
         int pauseLabelRes;
         int pauseIconRes = R.drawable.ic_play;
         if (over) {
-            pauseLabelRes = R.string.button_restart;
+            pauseLabelRes = R.string.button_finish;
         } else if (manualWait) {
             pauseLabelRes = R.string.start_button;
         } else if (paused) {
@@ -367,7 +450,43 @@ public class TimerActivity extends Activity {
             pauseIconRes = R.drawable.ic_pause;
         }
         pauseLabel.setText(pauseLabelRes);
-        pauseIcon.setImageResource(pauseIconRes);
+        if (pauseIcon != null) {
+            pauseIcon.setImageResource(pauseIconRes);
+            pauseIcon.setVisibility(over ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    /** "0:50 left", with the word smaller and in the text font. */
+    private CharSequence withLabel(int seconds, int labelRes) {
+        SpannableStringBuilder text = new SpannableStringBuilder(Utils.secondsToString(seconds));
+        int start = text.length();
+        text.append(' ').append(getString(labelRes));
+        text.setSpan(new LabelSpan(Fonts.inter(this, 500),
+                        ContextCompat.getColor(this, R.color.on_phase_secondary)),
+                start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return text;
+    }
+
+    private static final class LabelSpan extends MetricAffectingSpan {
+        private final Typeface typeface;
+        private final int color;
+
+        LabelSpan(Typeface typeface, int color) {
+            this.typeface = typeface;
+            this.color = color;
+        }
+
+        @Override
+        public void updateMeasureState(TextPaint paint) {
+            paint.setTypeface(typeface);
+            paint.setTextSize(paint.getTextSize() * TOTALS_LABEL_SCALE);
+        }
+
+        @Override
+        public void updateDrawState(TextPaint paint) {
+            updateMeasureState(paint);
+            paint.setColor(color);
+        }
     }
 
     private String roundLine(int state, int rounds, int round) {
@@ -381,8 +500,8 @@ public class TimerActivity extends Activity {
             case BaseTimer.MANUAL_REST:
                 // The counter has already moved on to the next round during a rest.
                 return unlimited
-                        ? getString(R.string.next_round_unlimited, round)
-                        : getString(R.string.next_round_of, round, rounds);
+                        ? getString(R.string.round_unlimited_done, round - 1)
+                        : getString(R.string.round_of_done, round - 1, rounds);
             case BaseTimer.OVER:
                 return getResources().getQuantityString(R.plurals.rounds_complete, rounds, rounds);
             default:
@@ -392,12 +511,13 @@ public class TimerActivity extends Activity {
         }
     }
 
-    private String nextLine(int state, int elapsed) {
+    private String nextLine(int state, int elapsed, int round) {
         if (state == BaseTimer.OVER) {
-            return "";   // DONE and "3 rounds complete" already say it
+            return getString(R.string.total_time);   // what the digits show
         }
         if (state == BaseTimer.MANUAL_REST) {
-            return getString(R.string.rest_tap_to_continue);
+            return getString(isLandscapeLayout()
+                    ? R.string.tap_to_start_round_short : R.string.tap_to_start_round, round);
         }
 
         int index = plan.locate(elapsed);
@@ -465,8 +585,10 @@ public class TimerActivity extends Activity {
         int state = app.getTimerState();
 
         if (state == BaseTimer.OVER) {
-            app.startTimer();
-        } else if (state == BaseTimer.MANUAL_REST) {
+            goBack();
+            return;
+        }
+        if (state == BaseTimer.MANUAL_REST) {
             AppController.resumeTimer();
         } else if (app.isTimerPaused()) {
             AppController.resumeTimer();
