@@ -212,9 +212,7 @@ public class ManageActivity extends AppCompatActivity implements WorkoutMenuShee
             holder.name.setText(workout.getName());
 
             String work = Utils.secondsToString(workout.getWorkInSec());
-            String rest = workout.getManual()
-                    ? getString(R.string.meta_rest_manual)
-                    : getString(R.string.meta_rest, Utils.secondsToString(workout.getRestInSec()));
+            String rest = Utils.restSummary(ManageActivity.this, workout);
             holder.summary.setText(unlimited
                     ? getString(R.string.manage_summary_unlimited, work, rest)
                     : getString(R.string.manage_summary, workout.getRoundAmount(), work, rest));

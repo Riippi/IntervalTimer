@@ -103,6 +103,7 @@
     <string name="meta_rounds_unlimited">Unlimited rounds</string>
     <string name="meta_work">%1$s work</string>
     <string name="meta_rest">%1$s rest</string>
+    <string name="meta_rest_none">no rest</string>
     <string name="meta_rest_manual">rest on tap</string>
 
     <!-- Manage screen -->

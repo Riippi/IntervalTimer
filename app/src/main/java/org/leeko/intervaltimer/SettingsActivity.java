@@ -6,10 +6,14 @@ import android.os.Bundle;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceGroup;
 import androidx.recyclerview.widget.RecyclerView;
+
+import org.leeko.intervaltimer.view.SettingsCards;
 
 /**
  * Settings. The values live in the default shared preferences under the keys of
@@ -46,7 +50,11 @@ public class SettingsActivity extends AppCompatActivity {
 
             // No icons here, so don't keep room for them on the left.
             for (int i = 0; i < getPreferenceScreen().getPreferenceCount(); i++) {
-                getPreferenceScreen().getPreference(i).setIconSpaceReserved(false);
+                PreferenceGroup group = (PreferenceGroup) getPreferenceScreen().getPreference(i);
+                group.setIconSpaceReserved(false);
+                for (int j = 0; j < group.getPreferenceCount(); j++) {
+                    group.getPreference(j).setIconSpaceReserved(false);
+                }
             }
 
             bindVersionSummary(findPreference("app_version"));
@@ -55,8 +63,8 @@ public class SettingsActivity extends AppCompatActivity {
             // switch that would do nothing there.
             if (Utils.isLargeScreen(requireContext())) {
                 Preference lockPortrait = findPreference(Utils.PREF_LOCK_PORTRAIT);
-                if (lockPortrait != null) {
-                    getPreferenceScreen().removePreference(lockPortrait);
+                if (lockPortrait != null && lockPortrait.getParent() != null) {
+                    lockPortrait.getParent().removePreference(lockPortrait);
                 }
             }
         }
@@ -65,21 +73,20 @@ public class SettingsActivity extends AppCompatActivity {
         public void onViewCreated(View view, Bundle savedInstanceState) {
             super.onViewCreated(view, savedInstanceState);
 
-            // The settings sit in one rounded card, like the lists on the other screens.
+            // Each group sits in its own rounded card, like the lists on the other screens.
             RecyclerView list = getListView();
             float density = getResources().getDisplayMetrics().density;
             int side = (int) (16 * density);
-            list.setBackgroundResource(R.drawable.bg_card);
-            list.setClipToOutline(true);
-            list.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+            SettingsCards cards = new SettingsCards(list, getPreferenceScreen(),
+                    ContextCompat.getColor(requireContext(), R.color.surface),
+                    (int) (24 * density), (int) (20 * density));
+            list.addItemDecoration(cards);
+            list.addOnChildAttachStateChangeListener(cards);
+            setDivider(null);
             list.setOverScrollMode(View.OVER_SCROLL_NEVER);
-            android.view.ViewGroup.LayoutParams lp = list.getLayoutParams();
-            if (lp instanceof android.view.ViewGroup.MarginLayoutParams) {
-                android.view.ViewGroup.MarginLayoutParams margins = (android.view.ViewGroup.MarginLayoutParams) lp;
-                margins.setMargins(side, (int) (4 * density), side, (int) (16 * density));
-                margins.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
-                list.setLayoutParams(margins);
-            }
+            list.setClipToPadding(false);
+            list.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);   // beside the cards, not on them
+            list.setPadding(side, (int) (4 * density), side, side);
         }
 
         /** Sets a preference's summary to the app's version name (for example "2.4"). */

@@ -289,9 +289,7 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
                         workout.getRoundAmount(), workout.getRoundAmount()));
         text.append(" · ").append(context.getString(R.string.meta_work,
                 Utils.secondsToString(workout.getWorkInSec())));
-        text.append(" · ").append(workout.getManual()
-                ? context.getString(R.string.meta_rest_manual)
-                : context.getString(R.string.meta_rest, Utils.secondsToString(workout.getRestInSec())));
+        text.append(" · ").append(Utils.restSummary(context, workout));
         if (!unlimited) {
             text.append(" · ").append(Utils.secondsToString(plan.totalSeconds()));
         }

@@ -109,4 +109,14 @@ public class Utils
         return context.getResources().getConfiguration().smallestScreenWidthDp >= 600;
     }
 
+    /** "0:10 rest", "no rest" or "rest on tap", for the one-line summary of a workout. */
+    public static String restSummary(Context context, Workout workout) {
+        if (workout.getManual()) {
+            return context.getString(R.string.meta_rest_manual);
+        }
+        if (workout.getRestInSec() == 0) {
+            return context.getString(R.string.meta_rest_none);
+        }
+        return context.getString(R.string.meta_rest, secondsToString(workout.getRestInSec()));
+    }
 }
