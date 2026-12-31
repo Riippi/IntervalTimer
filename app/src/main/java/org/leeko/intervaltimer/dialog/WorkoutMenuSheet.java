@@ -40,6 +40,9 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
      * screen host this sheet.
      */
     public interface Host {
+        /** The name of a new workout was accepted; only now is it added. */
+        void createWorkout(String name);
+
         void duplicateWorkout(int position);
 
         void deleteWorkoutWithUndo(int position);
@@ -60,6 +63,7 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
     private static final float DISABLED_ALPHA = 0.35f;
 
     private int position;
+    private boolean created;
 
     private View menuGroup;
     private View renameGroup;
@@ -84,11 +88,11 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
     }
 
     /**
-     * For a workout that was just added: only asks for its name. Cancel, Back or an empty
-     * name keep the default one.
+     * For a new workout: only asks for its name. Create adds the workout (an empty name
+     * becomes the default one); Cancel, Back and swiping the sheet away add nothing.
      */
-    public static WorkoutMenuSheet newInstanceForNew(int position) {
-        WorkoutMenuSheet sheet = newInstance(position, false);
+    public static WorkoutMenuSheet newInstanceForNew() {
+        WorkoutMenuSheet sheet = newInstance(-1, false);
         sheet.requireArguments().putBoolean(ARG_NEW, true);
         return sheet;
     }
@@ -143,7 +147,7 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        startRename();
+                        startRename(WorkoutModel.getInstance().getWorkoutCached(position).getName());
                     }
                 });
         duplicateRow = setUpRow(view.findViewById(R.id.actionDuplicate), R.drawable.ic_copy, R.string.sheet_duplicate,
@@ -222,10 +226,13 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
             }
         });
 
-        bind();
         if (isForNew()) {
-            startRename();
+            // There is no workout yet, so nothing to fill the menu with.
+            ((TextView) view.findViewById(R.id.renameSave)).setText(R.string.sheet_create);
+            startRename(getString(R.string.workout_default_name));
             renameInput.selectAll();   // typing replaces the default name
+        } else {
+            bind();
         }
         return view;
     }
@@ -299,8 +306,8 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
 
     // ----- Rename, inline in the sheet -----
 
-    private void startRename() {
-        renameInput.setText(WorkoutModel.getInstance().getWorkoutCached(position).getName());
+    private void startRename(String name) {
+        renameInput.setText(name);
         renameInput.setSelection(renameInput.getText().length());
         menuGroup.setVisibility(View.GONE);
         renameGroup.setVisibility(View.VISIBLE);
@@ -326,6 +333,14 @@ public class WorkoutMenuSheet extends BottomSheetDialogFragment {
 
     private void saveName() {
         String name = renameInput.getText().toString().trim();
+        if (isForNew()) {
+            if (!created) {   // a second quick tap must not add another one
+                created = true;
+                dismiss();
+                host().createWorkout(name.isEmpty() ? getString(R.string.workout_default_name) : name);
+            }
+            return;
+        }
         if (!name.isEmpty()) {
             host().renameWorkout(position, name);
         }

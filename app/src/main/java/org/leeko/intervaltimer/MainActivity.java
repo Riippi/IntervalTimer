@@ -164,9 +164,14 @@ public class MainActivity extends AppCompatActivity implements TimeDialog.Notice
                     .show();
             return;
         }
-        // Adds it and calls updateWholeTabView() to show and select it
-        int position = WorkoutModel.getInstance().addWorkout();
-        WorkoutMenuSheet.newInstanceForNew(position).show(getSupportFragmentManager(), "menu");
+        // Asks for the name first; createWorkout() is called when it is accepted
+        WorkoutMenuSheet.newInstanceForNew().show(getSupportFragmentManager(), "menu");
+    }
+
+    /** The name of a new workout was accepted: add it, show it and select it. */
+    @Override
+    public void createWorkout(String name) {
+        WorkoutModel.getInstance().addWorkout(name);
     }
 
 

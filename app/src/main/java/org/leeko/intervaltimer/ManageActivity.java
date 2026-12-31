@@ -116,14 +116,18 @@ public class ManageActivity extends AppCompatActivity implements WorkoutMenuShee
                     .show();
             return;
         }
-        int position = WorkoutModel.getInstance().addWorkout();
-        adapter.reload();
-        list.scrollToPosition(adapter.getItemCount() - 1);
-        WorkoutMenuSheet.newInstanceForNew(position).show(getSupportFragmentManager(), "menu");
+        WorkoutMenuSheet.newInstanceForNew().show(getSupportFragmentManager(), "menu");
     }
 
 
     // ----- WorkoutMenuSheet.Host -----
+
+    @Override
+    public void createWorkout(String name) {
+        WorkoutModel.getInstance().addWorkout(name);
+        adapter.reload();
+        list.scrollToPosition(adapter.getItemCount() - 1);
+    }
 
     @Override
     public void duplicateWorkout(int position) {

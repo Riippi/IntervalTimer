@@ -460,16 +460,14 @@ public class WorkoutModel {
     }
 
 
-    /**
-     * Create new workout and add it
-     */
-    public int addWorkout() {
+    /** Adds a workout with the default times after the others and shows it. */
+    public void addWorkout(String name) {
 
         int newTabId = hash.size();
 
         Workout workout = new Workout();
         workout.setTabId(newTabId);
-        workout.setName(appContext.getString(R.string.workout_default_name));
+        workout.setName(name);
         workout.setWarmupSec(10);   // so START does not go straight into work
         saveWorkout(workout);
 
@@ -478,7 +476,6 @@ public class WorkoutModel {
 
        // loadAllWorkouts();
         showOnMainScreen(newTabId);
-        return newTabId;
     }
 
 
