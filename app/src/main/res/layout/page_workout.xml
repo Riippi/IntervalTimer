@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One swipeable workout page: hero card, settings card, manual rest card. -->
+<!-- One swipeable workout page: hero card, and a settings card with manual rest under Rest. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -19,159 +19,71 @@
         android:orientation="vertical"
         app:maxContentWidth="@dimen/content_max_width">
 
-        <!-- Hero card -->
+        <!-- Hero card. The workout's name is in the selected chip above, and the dots in the
+             setting rows below explain the colors of the timeline. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingBottom="@dimen/hero_padding"
+            android:paddingEnd="20dp"
+            android:paddingStart="20dp"
+            android:paddingTop="@dimen/hero_padding">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/hero_total_height"
                 android:orientation="horizontal">
 
                 <LinearLayout
+                    android:id="@+id/heroTotals"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="12dp"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/heroCaption"
+                    <org.leeko.intervaltimer.view.FitTextView
+                        android:id="@+id/heroTotal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_regular"
-                        android:textColor="@color/on_surface_muted"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/heroName"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:fontFamily="@font/space_grotesk_semibold"
-                        android:letterSpacing="-0.01"
+                        android:fontFeatureSettings="tnum"
+                        android:includeFontPadding="false"
+                        android:letterSpacing="-0.02"
+                        android:maxLines="1"
                         android:textColor="@color/on_surface"
-                        android:textSize="24sp" />
+                        android:textSize="@dimen/hero_total_size" />
+
+                    <TextView
+                        android:id="@+id/heroTotalSuffix"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_regular"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="15sp" />
                 </LinearLayout>
 
                 <ImageButton
                     android:id="@+id/optionsButton"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
+                    android:layout_marginStart="12dp"
                     android:background="@drawable/bg_round_button"
                     android:contentDescription="@string/cd_workout_options"
                     android:src="@drawable/ic_more_vert"
                     app:tint="@color/on_surface" />
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/heroTotal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/space_grotesk_semibold"
-                    android:fontFeatureSettings="tnum"
-                    android:includeFontPadding="false"
-                    android:letterSpacing="-0.02"
-                    android:textColor="@color/on_surface"
-                    android:textSize="56sp" />
-
-                <TextView
-                    android:id="@+id/heroTotalSuffix"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:textColor="@color/on_surface_variant"
-                    android:textSize="15sp" />
-            </LinearLayout>
-
             <org.leeko.intervaltimer.view.TimelineView
                 android:id="@+id/timeline"
                 android:layout_width="match_parent"
-                android:layout_height="10dp"
-                android:layout_marginTop="18dp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="16dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="8dp"
-                        android:layout_height="8dp"
-                        android:layout_marginEnd="6dp"
-                        android:background="@drawable/dot_warmup" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_regular"
-                        android:text="@string/setting_warmup"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="16dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="8dp"
-                        android:layout_height="8dp"
-                        android:layout_marginEnd="6dp"
-                        android:background="@drawable/dot_work" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_regular"
-                        android:text="@string/setting_work"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="8dp"
-                        android:layout_height="8dp"
-                        android:layout_marginEnd="6dp"
-                        android:background="@drawable/dot_rest" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_regular"
-                        android:text="@string/setting_rest"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="13sp" />
-                </LinearLayout>
-            </LinearLayout>
+                android:layout_height="14dp"
+                android:layout_marginTop="@dimen/hero_timeline_margin" />
         </LinearLayout>
 
         <!-- Settings card -->
@@ -214,51 +126,52 @@
             <include
                 android:id="@+id/rowRest"
                 layout="@layout/row_setting" />
-        </LinearLayout>
 
-        <!-- Manual rest card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingBottom="14dp"
-            android:paddingEnd="16dp"
-            android:paddingStart="20dp"
-            android:paddingTop="14dp">
-
+            <!-- Belongs to the Rest row: no divider, and lined up with its label. Tapping
+                 anywhere in it flips the switch. -->
             <LinearLayout
-                android:layout_width="0dp"
+                android:id="@+id/manualRow"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="16dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingBottom="12dp"
+                android:paddingEnd="16dp"
+                android:paddingStart="42dp"
+                android:paddingTop="4dp">
 
-                <TextView
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_medium"
+                        android:text="@string/manual_title"
+                        android:textColor="@color/on_surface"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:text="@string/manual_rest_caption"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/manualSwitch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_medium"
-                    android:text="@string/manual_title"
-                    android:textColor="@color/on_surface"
-                    android:textSize="16sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:text="@string/manual_rest_caption"
-                    android:textColor="@color/on_surface_variant"
-                    android:textSize="13sp" />
+                    android:contentDescription="@string/manual_title" />
             </LinearLayout>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/manualSwitch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/manual_title" />
         </LinearLayout>
     </org.leeko.intervaltimer.view.MaxWidthLinearLayout>
 </ScrollView>

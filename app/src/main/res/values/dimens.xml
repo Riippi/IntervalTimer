@@ -19,4 +19,13 @@
     <dimen name="timer_pill_height">64dp</dimen>
     <dimen name="timer_skip_size">60dp</dimen>
     <dimen name="timer_bottom_padding">16dp</dimen>
+
+    <!-- Main screen: compact on short screens, so all four settings are visible above START. -->
+    <dimen name="hero_padding">14dp</dimen>
+    <dimen name="hero_total_size">52sp</dimen>
+    <dimen name="hero_total_height">67dp</dimen>   <!-- one line of the total, so "Unlimited" does not make the card shorter -->
+    <dimen name="hero_total_unlimited_size">32sp</dimen>
+    <dimen name="hero_timeline_margin">12dp</dimen>
+    <dimen name="setting_row_height">52dp</dimen>
+    <dimen name="setting_pill_height">40dp</dimen>
 </resources>

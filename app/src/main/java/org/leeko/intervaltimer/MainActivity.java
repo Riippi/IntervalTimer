@@ -198,7 +198,12 @@ public class MainActivity extends AppCompatActivity implements TimeDialog.Notice
     /** Highlights the chip of the shown workout and scrolls it into view. */
     private void selectChip(int position, final boolean animate) {
         for (int i = 0; i < chipsRow.getChildCount(); i++) {
-            chipsRow.getChildAt(i).setSelected(i == position);
+            // The selected chip is the only place that shows the workout's name, so it gets
+            // the whole name, up to the width of the screen.
+            TextView item = (TextView) chipsRow.getChildAt(i);
+            String name = WorkoutModel.getInstance().getWorkoutCached(i).getName();
+            item.setSelected(i == position);
+            item.setText(i == position ? name : chipLabel(name));
         }
         final View chip = chipsRow.getChildAt(position);
         if (chip == null) {
@@ -207,7 +212,15 @@ public class MainActivity extends AppCompatActivity implements TimeDialog.Notice
         chipsScroll.post(new Runnable() {
             @Override
             public void run() {
-                int target = Math.max(0, chip.getLeft() - (chipsScroll.getWidth() - chip.getWidth()) / 2);
+                int room = chipsScroll.getWidth() - chipsScroll.getPaddingLeft()
+                        - chipsScroll.getPaddingRight();
+                int width = chip.getWidth();
+                if (room > 0 && width > room) {
+                    ((TextView) chip).setMaxWidth(room);
+                    width = room;
+                }
+                int left = chipsRow.getLeft() + chip.getLeft();
+                int target = Math.max(0, left - (chipsScroll.getWidth() - width) / 2);
                 if (animate) {
                     chipsScroll.smoothScrollTo(target, 0);
                 } else {

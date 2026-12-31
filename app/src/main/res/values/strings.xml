@@ -67,16 +67,15 @@
 
     <!-- Main screen -->
     <string name="main_title">Interval Timer X</string>
-    <string name="workout_position">Workout %1$d of %2$d · swipe to switch</string>
     <string name="setting_warmup">Warm-up</string>
     <string name="setting_rounds">Rounds</string>
     <string name="setting_work">Work</string>
     <string name="setting_rest">Rest</string>
-    <string name="value_manual">Manual</string>
+    <string name="value_manual">On tap</string>
     <string name="total_suffix">total</string>
-    <string name="total_suffix_manual">total + manual rests</string>
+    <string name="total_suffix_manual">+ manual rests</string>
     <string name="total_suffix_unlimited">until you stop</string>
-    <string name="manual_rest_caption">Wait for a tap before each round</string>
+    <string name="manual_rest_caption">Tap the screen to start each round</string>
     <string name="cd_workout_options">Workout options</string>
     <string name="cd_workout_timeline">Workout timeline</string>
     <string name="cd_setting_row">%1$s, %2$s, tap to change</string>
