@@ -38,12 +38,11 @@
                 android:minHeight="@dimen/hero_total_height"
                 android:orientation="horizontal">
 
-                <LinearLayout
+                <org.leeko.intervaltimer.view.TotalLayout
                     android:id="@+id/heroTotals"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
+                    android:layout_weight="1">
 
                     <org.leeko.intervaltimer.view.FitTextView
                         android:id="@+id/heroTotal"
@@ -59,14 +58,13 @@
 
                     <TextView
                         android:id="@+id/heroTotalSuffix"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
                         android:fontFamily="@font/inter_regular"
+                        android:maxLines="1"
                         android:textColor="@color/on_surface_variant"
                         android:textSize="15sp" />
-                </LinearLayout>
+                </org.leeko.intervaltimer.view.TotalLayout>
 
                 <ImageButton
                     android:id="@+id/optionsButton"

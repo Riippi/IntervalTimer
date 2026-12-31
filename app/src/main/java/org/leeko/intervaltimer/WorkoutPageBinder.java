@@ -5,7 +5,6 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CompoundButton;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
@@ -26,7 +25,6 @@ final class WorkoutPageBinder {
 
     private static final float VALUE_SIZE_SP = 22f;   // as in row_setting.xml
     private static final float PLAIN_VALUE_SIZE_SP = 16f;
-    private static final float STACK_TOTAL_FROM_FONT_SCALE = 1.3f;
 
     private WorkoutPageBinder() {
     }
@@ -51,15 +49,6 @@ final class WorkoutPageBinder {
                     .getDimension(R.dimen.hero_total_size));
             total.setText(Utils.secondsToString(plan.totalSeconds()));
             suffix.setText(workout.getManual() ? R.string.total_suffix_manual : R.string.total_suffix);
-        }
-        if (activity.getResources().getConfiguration().fontScale > STACK_TOTAL_FROM_FONT_SCALE) {
-            // Large system text size: no room for "+ manual rests" next to the total.
-            ((LinearLayout) page.findViewById(R.id.heroTotals)).setOrientation(LinearLayout.VERTICAL);
-            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) suffix.getLayoutParams();
-            params.width = LinearLayout.LayoutParams.WRAP_CONTENT;
-            params.weight = 0f;
-            params.setMarginStart(0);
-            suffix.setLayoutParams(params);
         }
         ((TimelineView) page.findViewById(R.id.timeline)).setPlan(plan);
 

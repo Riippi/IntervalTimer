@@ -16,8 +16,8 @@
 
     <!-- Main screen -->
     <dimen name="hero_padding">20dp</dimen>
-    <dimen name="hero_total_size">72sp</dimen>
-    <dimen name="hero_total_height">92dp</dimen>
+    <dimen name="hero_total_size">60sp</dimen>
+    <dimen name="hero_total_height">77dp</dimen>
     <dimen name="hero_total_unlimited_size">38sp</dimen>
     <dimen name="hero_timeline_margin">18dp</dimen>
     <dimen name="setting_row_height">72dp</dimen>

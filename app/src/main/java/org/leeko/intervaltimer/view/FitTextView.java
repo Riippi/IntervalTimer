@@ -52,6 +52,13 @@ public class FitTextView extends AppCompatTextView {
     public void setMaxTextSizePx(float px) {
         maxSizePx = px;
         refit();
+        if (wrapsWidth()) {
+            requestLayout();   // the size is picked while measuring
+        }
+    }
+
+    float getMaxTextSizePx() {
+        return maxSizePx;
     }
 
     /**

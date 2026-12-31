@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tall and wide enough for the full-size total. Phones 360dp wide use values-h720dp. -->
+    <dimen name="hero_total_size">72sp</dimen>
+    <dimen name="hero_total_height">92dp</dimen>
+</resources>
