@@ -104,7 +104,7 @@ Shared pieces
 
 ## Design
 
-- `design/redesign/DESIGN_HANDOFF.md` is the source for the look (the mockups next to it are not shipped). The redesign shipped as 2.5. Play Store screenshots (retaken for 2.8) are in `design/store-screenshots/`: phone at the AVD's own size, `tablet-10` at 1600x2560 and `tablet-7` at 1200x1920, both density 280, with SystemUI demo mode for a clean status bar (send `exit` before `enter`, or the Wi-Fi icons pile up), icon sources (SVG) and the Play Store 512x512 listing icon (`play_store_512.png`) in `design/icon/`.
+- `design/redesign/DESIGN_HANDOFF.md` is the source for the look (the mockups next to it are not shipped). The redesign shipped as 2.5. Play Store screenshots (retaken for 2.8) are in `design/store-screenshots/`: phone at the AVD's own size, `tablet-10` at 1600x2560 and `tablet-7` at 1200x1920, both density 280, with SystemUI demo mode for a clean status bar (send `exit` before `enter`, twice right after a boot, or the Wi-Fi icons pile up). The timer pictures show times over a minute (Norwegian 4x4) except the warm-up ones, so nobody thinks the app only counts seconds (user decision); icon sources (SVG) and the Play Store 512x512 listing icon (`play_store_512.png`) in `design/icon/`.
 - Deliberate deviations from the handoff, all user decisions:
   - Rounds `0` is "Unlimited" even though the handoff says rounds 1-99.
   - Time settings are tap-to-pick with `NumberPicker` wheels, no − / + steppers, with 1-second precision.
