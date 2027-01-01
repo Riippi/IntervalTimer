@@ -55,7 +55,7 @@ Sound, calls and background
 ## Release rules
 
 - The release build is shrunk with R8 (`minifyEnabled` and `shrinkResources`): APK about 4.0 MB, bundle about 4.4 MB. `proguard-rules.txt` has no custom rules and none were needed. **Before uploading, run the release build (`assembleRelease`, install `app-release.apk`) through every screen**, because R8 problems only show up there. `app/build/outputs/mapping/release/mapping.txt` decodes crash traces; Play Console gets it automatically from the bundle.
-- Every upload to Play Console needs a **new `versionCode`** in `app/build.gradle`. Play rejects a re-upload of a versionCode that was already used, even on a different track. Bump `versionName` alongside it. The current one is 2.7 (versionCode 10).
+- Every upload to Play Console needs a **new `versionCode`** in `app/build.gradle`. Play rejects a re-upload of a versionCode that was already used, even on a different track. Bump `versionName` alongside it. The current one is 2.8 (versionCode 11).
 - Signing config reads `keystore.properties` (gitignored, along with `*.jks` / `*.keystore`). If the file is absent the project still builds, unsigned. **Never read, print, echo or commit its contents or the keystore.** Passwords and passphrases are the user's: they run `keytool` / `ssh-keygen` themselves in their own terminal.
 - Play Console and account-level settings are done by the user in the browser. Claude cannot reach them.
 - Release notes and store listing copy: **no em dashes**, keep them short.
@@ -104,13 +104,13 @@ Shared pieces
 
 ## Design
 
-- `design/redesign/DESIGN_HANDOFF.md` is the source for the look (the mockups next to it are not shipped). The redesign shipped as 2.5. Play Store screenshots are in `design/store-screenshots/`, icon sources (SVG) and the Play Store 512x512 listing icon (`play_store_512.png`) in `design/icon/`.
+- `design/redesign/DESIGN_HANDOFF.md` is the source for the look (the mockups next to it are not shipped). The redesign shipped as 2.5. Play Store screenshots (retaken for 2.8) are in `design/store-screenshots/`: phone at the AVD's own size, `tablet-10` at 1600x2560 and `tablet-7` at 1200x1920, both density 280, with SystemUI demo mode for a clean status bar (send `exit` before `enter`, or the Wi-Fi icons pile up), icon sources (SVG) and the Play Store 512x512 listing icon (`play_store_512.png`) in `design/icon/`.
 - Deliberate deviations from the handoff, all user decisions:
   - Rounds `0` is "Unlimited" even though the handoff says rounds 1-99.
   - Time settings are tap-to-pick with `NumberPicker` wheels, no − / + steppers, with 1-second precision.
   - The last phase says "Last round", shorter than the handoff's "Last one, finish strong".
   - The exit confirmation dialog is kept when ending a workout.
-  - After 2.7: seconds-only digits under a minute, FINISH as the main button on DONE, an optional "Tap screen to pause" setting (off by default), outlined progress bar, workout name only in its chip, no timeline legend, manual rest inside the settings card. Before/after canvas: https://claude.ai/artifact/Cyaen9toX8DCFYQzqvRWX3
+  - In 2.8: seconds-only digits under a minute, FINISH as the main button on DONE, an optional "Tap screen to pause" setting (off by default), outlined progress bar, workout name only in its chip, no timeline legend, manual rest inside the settings card. Before/after canvas: https://claude.ai/artifact/Cyaen9toX8DCFYQzqvRWX3
 
 ## Accessibility (done, keep it that way)
 
