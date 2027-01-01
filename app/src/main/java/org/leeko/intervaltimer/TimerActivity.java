@@ -76,6 +76,8 @@ public class TimerActivity extends Activity {
     private View nextButton;
     private SegmentedProgressView progressBar;
 
+    private boolean tapToPause;       // setting: a tap anywhere works as the big button
+
     private PhasePlan plan;
     private boolean rendered;
     private int targetColor;
@@ -124,6 +126,8 @@ public class TimerActivity extends Activity {
         EdgeToEdgeHelper.applySystemBarPadding(this);
 
         instance = this;
+        tapToPause = PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean(Utils.PREF_TAP_TO_PAUSE, false);
 
         // The phase colors are all light, so the status and navigation bar icons stay dark.
         WindowInsetsControllerCompat bars =
@@ -240,12 +244,13 @@ public class TimerActivity extends Activity {
             }
         });
 
-        // During a manual rest a tap anywhere starts the next round. render() turns this on and
-        // off. Screen readers use the START button, so the whole screen is not one to them.
+        // With "Tap screen to pause" on, a tap anywhere does what the big button does, except
+        // on DONE, where it would close the screen. render() turns this on and off. Screen
+        // readers use the button itself, so the whole screen is not one to them.
         root.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (AppController.getInstance().getTimerState() == BaseTimer.MANUAL_REST) {
+                if (AppController.getInstance().getTimerState() != BaseTimer.OVER) {
                     buttonAction();
                 }
             }
@@ -401,7 +406,7 @@ public class TimerActivity extends Activity {
         pausedPill.setVisibility(showPaused ? View.VISIBLE : View.GONE);
 
         nextText.setText(nextLine(state, elapsed, round));
-        root.setClickable(manualWait);
+        root.setClickable(tapToPause && !over);
 
         // Progress bar and the two totals
         progressBar.setElapsedSeconds(over && !sweeping ? plan.totalSeconds() + 1 : shownElapsed);
@@ -516,6 +521,9 @@ public class TimerActivity extends Activity {
             return getString(R.string.total_time);   // what the digits show
         }
         if (state == BaseTimer.MANUAL_REST) {
+            if (!tapToPause) {
+                return getString(R.string.press_start_for_round, round);
+            }
             return getString(isLandscapeLayout()
                     ? R.string.tap_to_start_round_short : R.string.tap_to_start_round, round);
         }
@@ -527,7 +535,7 @@ public class TimerActivity extends Activity {
         int next = plan.next(index);
 
         // With manual rest the rests are not in the plan: after each work phase comes a
-        // rest that waits for a tap, except after the very last one.
+        // rest that waits for START, except after the very last one.
         if (plan.isManualRest() && plan.kind(index) == PhasePlan.WORK) {
             return getString(next == -1 ? R.string.last_one : R.string.next_rest_manual);
         }

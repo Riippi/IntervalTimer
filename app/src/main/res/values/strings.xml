@@ -53,6 +53,7 @@
     <string name="next_work">Next: Work %1$s</string>
     <string name="next_rest">Next: Rest %1$s</string>
     <string name="next_rest_manual">Next: Rest (manual)</string>
+    <string name="press_start_for_round">Press START for round %1$d</string>
     <string name="tap_to_start_round">Tap anywhere to start round %1$d</string>
     <string name="tap_to_start_round_short">Tap to start round %1$d</string>
     <string name="total_time">Total time</string>
@@ -74,11 +75,11 @@
     <string name="setting_rounds">Rounds</string>
     <string name="setting_work">Work</string>
     <string name="setting_rest">Rest</string>
-    <string name="value_manual">On tap</string>
+    <string name="value_manual">Manual</string>
     <string name="total_suffix">total</string>
     <string name="total_suffix_manual">+ manual rests</string>
     <string name="total_suffix_unlimited">until you stop</string>
-    <string name="manual_rest_caption">Tap the screen to start each round</string>
+    <string name="manual_rest_caption">Press START for each round</string>
     <string name="cd_workout_options">Workout options</string>
     <string name="cd_workout_timeline">Workout timeline</string>
     <string name="cd_setting_row">%1$s, %2$s, tap to change</string>
@@ -105,7 +106,7 @@
     <string name="meta_work">%1$s work</string>
     <string name="meta_rest">%1$s rest</string>
     <string name="meta_rest_none">no rest</string>
-    <string name="meta_rest_manual">rest on tap</string>
+    <string name="meta_rest_manual">manual rest</string>
 
     <!-- Manage screen -->
     <string name="manage_title">Workouts</string>

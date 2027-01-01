@@ -87,7 +87,7 @@ final class WorkoutPageBinder {
                         activity.editWork(position);
                     }
                 });
-        // With manual rest the rest has no fixed length: show "On tap" as plain text, not tappable.
+        // With manual rest the rest has no fixed length: show "Manual" as plain text, not tappable.
         boolean restEditable = !workout.getManual();
         bindRow(activity, page.findViewById(R.id.rowRest), R.string.setting_rest,
                 R.drawable.dot_rest,

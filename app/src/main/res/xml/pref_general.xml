@@ -63,6 +63,14 @@
             android:title="@string/pref_title_pause_on_call"
             app:singleLineTitle="false" />
 
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/pref_switch_widget"
+            android:defaultValue="false"
+            android:key="tap_to_pause"
+            android:summary="@string/pref_summary_tap_to_pause"
+            android:title="@string/pref_title_tap_to_pause"
+            app:singleLineTitle="false" />
+
         <!-- Hidden on large screens by SettingsActivity (Android ignores the lock there). -->
         <SwitchPreferenceCompat
             android:widgetLayout="@layout/pref_switch_widget"

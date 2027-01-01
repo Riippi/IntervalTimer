@@ -100,6 +100,9 @@ public class Utils
     /** Preference key for "lock the timer view to portrait". */
     public static final String PREF_LOCK_PORTRAIT = "lock_portrait";
 
+    /** Setting: a tap anywhere on the timer does what the big button does. */
+    public static final String PREF_TAP_TO_PAUSE = "tap_to_pause";
+
     /**
      * True on tablets/foldables (smallest width 600dp or more). Android 16 ignores
      * orientation locks for apps targeting API 36 on those screens, so the portrait
@@ -109,7 +112,7 @@ public class Utils
         return context.getResources().getConfiguration().smallestScreenWidthDp >= 600;
     }
 
-    /** "0:10 rest", "no rest" or "rest on tap", for the one-line summary of a workout. */
+    /** "0:10 rest", "no rest" or "manual rest", for the one-line summary of a workout. */
     public static String restSummary(Context context, Workout workout) {
         if (workout.getManual()) {
             return context.getString(R.string.meta_rest_manual);
